@@ -1,9 +1,9 @@
 .bs-device-menu {
-  --width: min(88vw, 340px);
+  --width: min(88vw, 360px);
 }
 
 .bs-device-menu ion-content {
-  --background: var(--bs-surface);
+  --background: var(--bs-bg);
 }
 
 .bs-device-menu-body {
@@ -11,14 +11,17 @@
 }
 
 .bs-device-menu-body h2 {
-  margin: 0 0 12px;
-  font-size: var(--bs-fs-md);
-  font-weight: 600;
+  margin: 0;
+  padding-bottom: 12px;
+  border-bottom: var(--bs-wall-w) solid var(--bs-wall);
+  font-size: var(--bs-fs-xl);
+  font-weight: 850;
+  font-stretch: var(--bs-xcond);
+  line-height: 1;
 }
 
 .bs-device-list {
   display: grid;
-  gap: 8px;
 }
 
 .bs-device-option {
@@ -28,19 +31,23 @@
   gap: 12px;
   width: 100%;
   min-height: 64px;
-  padding: 10px 14px;
-  border: 1px solid var(--bs-border);
-  border-radius: var(--bs-r-md);
-  background: var(--bs-surface);
+  padding: 10px 12px;
+  border: 0;
+  border-bottom: 1px solid var(--bs-border);
+  background: transparent;
   color: var(--bs-text);
   font: inherit;
   text-align: left;
   cursor: pointer;
 }
 
+.bs-device-option:hover {
+  background: var(--bs-surface-2);
+}
+
 .bs-device-option[aria-pressed="true"] {
-  border-color: var(--bs-brand);
-  background: var(--bs-brand-soft);
+  background: var(--bs-accent-soft);
+  color: var(--bs-accent);
 }
 
 .bs-device-option .text {
@@ -50,17 +57,17 @@
 
 .bs-device-option strong {
   display: block;
-  font-weight: 600;
+  font-size: var(--bs-fs-md);
+  font-weight: 800;
 }
 
 .bs-device-option .text span {
   display: block;
   font-size: var(--bs-fs-xs);
-  color: var(--bs-text-3);
-  font-family: var(--bs-mono);
+  font-variant-numeric: tabular-nums;
+  opacity: 0.8;
 }
 
 .bs-device-option ion-icon {
-  color: var(--bs-brand);
   font-size: 20px;
 }

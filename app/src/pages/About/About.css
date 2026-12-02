@@ -1,166 +1,147 @@
 .about-page .about-name {
   margin: 0;
-  font-size: var(--bs-fs-lg);
-  font-weight: 600;
+  font-size: clamp(34px, 9vw, 56px);
+  font-weight: 850;
+  font-stretch: var(--bs-xcond);
+  line-height: 0.95;
 }
 
 .about-page .about-version {
-  margin: 4px 0 14px;
+  margin: 8px 0 0;
   font-size: var(--bs-fs-sm);
-  color: var(--bs-text-3);
+  font-weight: 700;
+  color: var(--bs-text-2);
 }
 
 .about-page .about-text {
-  max-width: 62ch;
-  margin: 0;
-  color: var(--bs-text-2);
-  line-height: 1.6;
+  margin: 14px 0 0;
+  max-width: 60ch;
+  font-size: var(--bs-fs-md);
+  line-height: 1.5;
 }
 
 .about-page .about-block + .about-block {
   margin-top: 20px;
-  padding-top: 20px;
-  border-top: 1px solid var(--bs-border);
 }
 
 .about-page .about-label {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin: 0 0 8px;
+  margin: 0 0 6px;
   font-size: var(--bs-fs-sm);
-  font-weight: 500;
+  font-weight: 700;
   color: var(--bs-text-2);
 }
 
 .about-page .about-label ion-icon {
   font-size: 16px;
-  color: var(--bs-text-3);
 }
 
 .about-page .about-person {
   margin: 0;
-  font-weight: 600;
+  font-size: var(--bs-fs-lg);
+  font-weight: 800;
 }
 
 .about-page .about-contact {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 16px;
-  margin: 4px 0 0;
+  margin: 6px 0 0;
   font-size: var(--bs-fs-sm);
-}
-
-.about-page .about-contact a,
-.about-page .about-link-row strong {
-  color: var(--bs-brand);
-}
-
-.about-page .about-contact a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
   overflow-wrap: anywhere;
 }
 
 .about-page .about-names {
-  display: grid;
-  gap: 2px;
+  list-style: none;
   margin: 0;
   padding: 0;
-  list-style: none;
+  border-top: 1px solid var(--bs-border);
 }
 
 .about-page .about-names li {
-  display: flex;
-  align-items: center;
-  min-height: 32px;
-  color: var(--bs-text-2);
+  padding: 7px 0;
+  border-bottom: 1px solid var(--bs-border);
+  font-size: var(--bs-fs-base);
 }
 
 .about-page .about-stack {
   display: grid;
-  gap: 16px;
   margin: 0;
 }
 
-.about-page .about-stack dt {
-  font-size: var(--bs-fs-sm);
-  color: var(--bs-text-3);
-}
-
-.about-page .about-stack dd {
-  margin: 2px 0 0;
-  overflow-wrap: anywhere;
-}
-
-.about-page .about-links {
+.about-page .about-stack > div {
   display: grid;
-  margin: 0 -16px -16px;
-  padding: 0;
-  list-style: none;
+  gap: 2px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--bs-border);
+}
+
+.about-page .about-stack > div:first-child {
   border-top: 1px solid var(--bs-border);
 }
 
-.about-page .about-links li + li {
+.about-page .about-stack dt {
+  font-size: var(--bs-fs-xs);
+  font-weight: 700;
+  color: var(--bs-text-2);
+}
+
+.about-page .about-stack dd {
+  margin: 0;
+  font-size: var(--bs-fs-base);
+}
+
+.about-page .about-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   border-top: 1px solid var(--bs-border);
 }
 
 .about-page .about-link-row {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: 22px minmax(0, 1fr) 18px;
   align-items: center;
   gap: 12px;
   min-height: 56px;
-  padding: 10px 16px;
+  border-bottom: 1px solid var(--bs-border);
   color: var(--bs-text);
   text-decoration: none;
 }
 
-.about-page .about-link-row:hover {
-  background: var(--bs-surface-2);
+.about-page .about-link-row:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
 }
 
-.about-page .about-link-row > ion-icon:first-child {
+.about-page .about-link-row ion-icon {
   font-size: 20px;
   color: var(--bs-text-2);
 }
 
-.about-page .about-link-row > ion-icon:last-child {
-  font-size: 18px;
-  color: var(--bs-text-3);
+.about-page .about-link-row span {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
 }
 
 .about-page .about-link-row strong {
-  display: block;
-  font-weight: 500;
+  font-size: var(--bs-fs-base);
+  font-weight: 700;
 }
 
 .about-page .about-link-row small {
-  display: block;
   font-size: var(--bs-fs-xs);
-  color: var(--bs-text-3);
+  color: var(--bs-text-2);
 }
 
 .about-page .about-footer {
-  margin: 24px 0 0;
-  text-align: center;
+  margin: 40px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--bs-border);
   font-size: var(--bs-fs-xs);
-  color: var(--bs-text-3);
-}
-
-@media (min-width: 820px) {
-  .about-page .about-links-card {
-    grid-column: 1 / -1;
-  }
-
-  .about-page .about-links {
-    margin: 0 -16px -16px;
-  }
-}
-
-@media (min-width: 1200px) {
-  .about-page .about-links-card {
-    grid-column: auto;
-  }
+  color: var(--bs-text-2);
 }

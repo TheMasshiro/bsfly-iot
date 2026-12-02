@@ -9,10 +9,11 @@ interface PageProps {
   actions?: ReactNode;
   onRefresh?: () => Promise<unknown>;
   className?: string;
+  hideTitle?: boolean;
   children: ReactNode;
 }
 
-const Page: FC<PageProps> = ({ title, subtitle, actions, onRefresh, className = "", children }) => (
+const Page: FC<PageProps> = ({ title, subtitle, actions, onRefresh, className = "", hideTitle, children }) => (
   <IonPage className={className}>
     <IonHeader className="ion-no-border">
       <AppHeader />
@@ -30,13 +31,17 @@ const Page: FC<PageProps> = ({ title, subtitle, actions, onRefresh, className = 
         </IonRefresher>
       )}
       <div className="page-container">
-        <header className="bs-page-head">
-          <div>
-            <h1>{title}</h1>
-            {subtitle && <p>{subtitle}</p>}
-          </div>
-          {actions && <div className="bs-page-actions">{actions}</div>}
-        </header>
+        {hideTitle ? (
+          <h1 className="bs-sr-only">{title}</h1>
+        ) : (
+          <header className="bs-page-head">
+            <div>
+              <h1>{title}</h1>
+              {subtitle && <p>{subtitle}</p>}
+            </div>
+            {actions && <div className="bs-page-actions">{actions}</div>}
+          </header>
+        )}
         {children}
       </div>
     </IonContent>

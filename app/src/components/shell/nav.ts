@@ -1,4 +1,4 @@
-import { albumsOutline, analyticsOutline, homeOutline, informationCircleOutline, hardwareChipOutline, sunnyOutline } from "ionicons/icons";
+import { analyticsOutline, downloadOutline, hardwareChipOutline, informationCircleOutline, layersOutline, sunnyOutline } from "ionicons/icons";
 
 export interface NavItem {
   label: string;
@@ -7,13 +7,13 @@ export interface NavItem {
 }
 
 export const primaryNav: NavItem[] = [
-  { label: "Home", url: "/dashboard", icon: homeOutline },
+  { label: "Rack", url: "/dashboard", icon: layersOutline },
   { label: "Light", url: "/light", icon: sunnyOutline },
   { label: "Trends", url: "/analytics", icon: analyticsOutline },
-  { label: "Devices", url: "/devices", icon: hardwareChipOutline },
 ];
 
 export const secondaryNav: NavItem[] = [
-  { label: "Export data", url: "/data/backup", icon: albumsOutline },
+  { label: "Devices", url: "/devices", icon: hardwareChipOutline },
+  { label: "Export data", url: "/data/backup", icon: downloadOutline },
   { label: "About", url: "/about", icon: informationCircleOutline },
 ];

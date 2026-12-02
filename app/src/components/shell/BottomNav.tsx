@@ -1,6 +1,6 @@
 import { IonFooter, IonIcon } from "@ionic/react";
 import { menuController } from "@ionic/core/components";
-import { ellipsisHorizontal } from "ionicons/icons";
+import { menuOutline } from "ionicons/icons";
 import { FC } from "react";
 import { useHistory, useLocation } from "react-router-dom";
 import { primaryNav, secondaryNav } from "./nav";
@@ -11,8 +11,8 @@ const BottomNav: FC = () => {
   const moreActive = secondaryNav.some((i) => i.url === pathname);
 
   return (
-    <IonFooter className="bs-bottom-nav-wrap ion-no-border">
-      <nav className="bs-bottom-nav" aria-label="Main">
+    <IonFooter className="bs-dock-wrap ion-no-border">
+      <nav className="bs-dock" aria-label="Main">
         {primaryNav.map((item) => (
           <button
             key={item.url}
@@ -21,12 +21,12 @@ const BottomNav: FC = () => {
             onClick={() => pathname !== item.url && history.push(item.url)}
           >
             <IonIcon icon={item.icon} aria-hidden="true" />
-            {item.label}
+            <span>{item.label}</span>
           </button>
         ))}
         <button type="button" aria-current={moreActive ? "page" : undefined} onClick={() => menuController.open("open-menu")}>
-          <IonIcon icon={ellipsisHorizontal} aria-hidden="true" />
-          More
+          <IonIcon icon={menuOutline} aria-hidden="true" />
+          <span>Menu</span>
         </button>
       </nav>
     </IonFooter>

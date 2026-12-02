@@ -1,10 +1,9 @@
-import { IonButton, IonIcon, useIonToast, useIonViewWillEnter } from '@ionic/react';
+import { IonIcon, useIonToast, useIonViewWillEnter } from '@ionic/react';
 import { powerOutline, sunnyOutline } from 'ionicons/icons';
 import { FC, useCallback, useEffect, useMemo, useState } from 'react';
 import Countdown from 'react-countdown';
 import { timers } from '../../assets/assets';
 import Page from '../../components/ui/Page';
-import StatusPill from '../../components/ui/StatusPill';
 import { useDevice } from '../../context/DeviceContext';
 import { actuatorService } from '../../services/socket/socket';
 import './Light.css';
@@ -72,14 +71,12 @@ const Light: FC = () => {
                 message: 'Light timer completed - Light Off',
                 duration: 2000,
                 position: 'top',
-                mode: 'ios',
             });
         } catch {
             present({
                 message: 'Failed to finalize light timer',
                 duration: 2000,
                 position: 'top',
-                mode: 'ios',
                 color: 'danger',
             });
             await fetchInitialLightState();
@@ -135,7 +132,6 @@ const Light: FC = () => {
                 message: 'No device selected. Go to Devices to add a device.',
                 duration: 2000,
                 position: 'top',
-                mode: 'ios',
                 color: 'warning',
             });
             return;
@@ -146,7 +142,6 @@ const Light: FC = () => {
                 message: 'Device is offline',
                 duration: 2000,
                 position: 'top',
-                mode: 'ios',
                 color: 'danger',
             });
             return;
@@ -167,14 +162,12 @@ const Light: FC = () => {
                 message: `Light set to ${timerName}`,
                 duration: 1500,
                 position: 'top',
-                mode: 'ios',
             });
         } catch {
             present({
                 message: 'Failed to update light state',
                 duration: 1800,
                 position: 'top',
-                mode: 'ios',
                 color: 'danger',
             });
             await fetchInitialLightState();
@@ -182,39 +175,47 @@ const Light: FC = () => {
     }, [present, deviceId, currentDevice, lightActuatorId, fetchInitialLightState, isLightOn]);
 
     const offline = currentDevice?.status === 'offline';
+    const [now, setNow] = useState(Date.now());
+
+    useEffect(() => {
+        setNow(Date.now());
+        if (!isLightOn) return;
+        const tick = window.setInterval(() => setNow(Date.now()), 30000);
+        return () => window.clearInterval(tick);
+    }, [isLightOn, startTime]);
+
+    const maxSeconds = 10 * 3600;
+    const elapsed = isLightOn ? Math.min(time, Math.max(0, (now - startTime) / 1000)) : 0;
+    const startPct = 0;
+    const nowPct = (elapsed / maxSeconds) * 100;
+    const endPct = isLightOn ? (time / maxSeconds) * 100 : 0;
 
     return (
-        <Page
-            title="Light"
-            subtitle="Light cycle for adult BSF mating"
-            onRefresh={handleRefresh}
-        >
+        <Page title="Light" subtitle="The rack light, for adult flies to mate. It turns itself off when the time is up." onRefresh={handleRefresh}>
             <div className="light-layout">
-                <div className="light-main">
-                    <section className="light-state" data-on={isLightOn}>
-                        <div className="light-state-top">
-                            <StatusPill status={isLightOn ? 'ok' : 'idle'}>{isLightOn ? 'On' : 'Off'}</StatusPill>
-                            <IonIcon icon={sunnyOutline} aria-hidden="true" />
-                        </div>
-                        <div className="light-time mono" aria-live="polite">
-                            {time ? (
-                                <Countdown
-                                    key={startTime}
-                                    date={countdownDate}
-                                    renderer={renderer}
-                                    onComplete={handleCountdownComplete}
-                                />
-                            ) : '0:00'}
-                        </div>
-                        <p className="light-time-label">{isLightOn ? 'Time left, hours and minutes' : 'The light is off'}</p>
-                        <IonButton expand="block" size="large" onClick={() => void handleTimeChange(isLightOn ? 0 : timers[1].seconds)}>
-                            {isLightOn ? 'Turn off' : `Start for ${formatDuration(timers[1].seconds)}`}
-                        </IonButton>
-                        {offline && <p className="light-note">The device is offline. Changes will not reach the light until it is back.</p>}
-                        {!deviceId && <p className="light-note">No device selected. Go to Devices to add one.</p>}
-                    </section>
+                <section className="light-state" data-on={isLightOn ? 'true' : undefined} aria-label="Light timer">
+                    <p className="light-word">{isLightOn ? 'On' : 'Off'}</p>
+                    <div className="light-time num" aria-live="polite">
+                        {time ? <Countdown key={startTime} date={countdownDate} renderer={renderer} onComplete={handleCountdownComplete} /> : '0:00'}
+                    </div>
+                    <p className="light-time-label">{isLightOn ? `Hours and minutes left · off at ${formatClock(countdownDate)}` : 'Nothing is scheduled.'}</p>
 
-                    <div className="light-presets" role="group" aria-label="Light timer">
+                    <div className="light-ruler" aria-hidden="true">
+                        <div className="ruler-track">
+                            {isLightOn && <span className="ruler-done" style={{ left: `${startPct}%`, width: `${nowPct}%` }} />}
+                            {isLightOn && <span className="ruler-left" style={{ left: `${nowPct}%`, width: `${Math.max(0, endPct - nowPct)}%` }} />}
+                            {isLightOn && <span className="ruler-now" style={{ left: `${nowPct}%` }} />}
+                        </div>
+                        <div className="ruler-ticks">
+                            {Array.from({ length: 11 }, (_, h) => (
+                                <span key={h} style={{ left: `${h * 10}%` }} data-major={h % 2 === 0 ? 'true' : undefined}>
+                                    {h % 2 === 0 ? `${h} h` : ''}
+                                </span>
+                            ))}
+                        </div>
+                    </div>
+
+                    <div className="light-actions" role="group" aria-label="Light timer">
                         {timers.map((timer) => {
                             const isActive = (timer.seconds > 0) === isLightOn;
                             return (
@@ -223,37 +224,40 @@ const Light: FC = () => {
                                     type="button"
                                     className="light-preset"
                                     aria-pressed={isActive}
-                                    aria-disabled={isActive}
-                                    onClick={() => {
-                                        if (!isActive) void handleTimeChange(timer.seconds);
-                                    }}
+                                    disabled={isActive}
+                                    onClick={() => void handleTimeChange(timer.seconds)}
                                 >
                                     <IonIcon icon={timer.seconds > 0 ? sunnyOutline : powerOutline} aria-hidden="true" />
-                                    <strong>{timer.seconds > 0 ? `On for ${formatDuration(timer.seconds)}` : 'Off'}</strong>
-                                    <span>{timer.seconds > 0 ? 'Turns off by itself when the time is up' : 'Turns the light off now'}</span>
+                                    <strong>{timer.seconds > 0 ? `On for ${formatDuration(timer.seconds)}` : 'Off now'}</strong>
                                 </button>
                             );
                         })}
                     </div>
-                </div>
+                    {offline && <p className="light-note">The device is offline. Changes won't reach the light until it's back.</p>}
+                    {!deviceId && <p className="light-note">No device selected. Add one in Devices.</p>}
+                </section>
 
                 <aside className="light-side">
-                    <section className="bs-card light-card">
-                        <h2>Schedule</h2>
-                        <dl className="bs-kv">
-                            <dt>State</dt>
-                            <dd>{isLightOn ? 'On' : 'Off'}</dd>
-                            <dt>Started</dt>
-                            <dd>{isLightOn ? formatClock(startTime) : '-'}</dd>
-                            <dt>Ends</dt>
-                            <dd>{isLightOn ? formatClock(countdownDate) : '-'}</dd>
-                            <dt>Device</dt>
-                            <dd>{currentDevice?.name ?? '-'}</dd>
-                        </dl>
+                    <section className="bs-card">
+                        <div className="bs-card-head"><h2 className="bs-card-title">Schedule</h2></div>
+                        <div className="bs-card-body">
+                            <dl className="bs-kv">
+                                <dt>State</dt>
+                                <dd>{isLightOn ? 'On' : 'Off'}</dd>
+                                <dt>Started</dt>
+                                <dd>{isLightOn ? formatClock(startTime) : '—'}</dd>
+                                <dt>Turns off</dt>
+                                <dd>{isLightOn ? formatClock(countdownDate) : '—'}</dd>
+                                <dt>Device</dt>
+                                <dd>{currentDevice?.name ?? '—'}</dd>
+                            </dl>
+                        </div>
                     </section>
-                    <section className="bs-card light-card">
-                        <h2>About this light</h2>
-                        <p>Adult flies use the light to mate. When the time is up, the light turns off on its own.</p>
+                    <section className="bs-card">
+                        <div className="bs-card-head"><h2 className="bs-card-title">Why a timer</h2></div>
+                        <div className="bs-card-body">
+                            <p className="light-about">Adult flies need light to mate. The timer runs up to 10 hours and switches the light off on its own, so you don't have to come back for it.</p>
+                        </div>
                     </section>
                 </aside>
             </div>
