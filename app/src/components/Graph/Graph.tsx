@@ -65,8 +65,8 @@ const readChartTokens = () => {
     const token = (name: string) => styles.getPropertyValue(name).trim();
     return {
         font: token('--bs-font'),
-        brand: token('--bs-brand'),
-        brandFill: `rgba(${token('--bs-brand-rgb')}, 0.14)`,
+        bg: token('--bs-bg'),
+        band: token('--bs-surface-2'),
         crit: token('--bs-crit'),
         warn: token('--bs-warn'),
         muted: token('--bs-text-3'),
@@ -250,21 +250,17 @@ const Graph: FC<GraphProps> = ({ sensorType, upperLimit, lowerLimit, warningLimi
                 datasets: [{
                     label: `${sensorType} ${unit}`,
                     data: chartData.map((row) => row.value),
-                    borderColor: t.brand,
-                    backgroundColor: t.brandFill,
+                    borderColor: t.text,
+                    backgroundColor: t.text,
                     borderWidth: 2,
-                    fill: true,
-                    tension: 0.4,
-                    pointBackgroundColor: chartData.map((row) => {
-                        if (row.value >= upperLimit) return t.crit;
-                        if (row.value >= warningLimit) return t.warn;
-                        if (row.value <= lowerLimit) return t.muted;
-                        return t.brand;
-                    }),
-                    pointBorderColor: t.surface,
-                    pointBorderWidth: 1,
-                    pointRadius: 3,
+                    fill: false,
+                    tension: 0,
+                    pointBackgroundColor: chartData.map((row) => (row.value > upperLimit || row.value < lowerLimit ? t.crit : t.text)),
+                    pointBorderColor: t.bg,
+                    pointBorderWidth: 2,
+                    pointRadius: chartData.map((row) => (row.value > upperLimit || row.value < lowerLimit ? 5 : 0)),
                     pointHoverRadius: 6,
+                    pointHitRadius: 12,
                 }],
             },
             options: {
@@ -294,20 +290,11 @@ const Graph: FC<GraphProps> = ({ sensorType, upperLimit, lowerLimit, warningLimi
                     },
                     annotation: {
                         annotations: {
-                            critBand: {
+                            targetBand: {
                                 type: 'box',
-                                yMin: upperLimit,
-                                yMax: upperLimit + Math.max(upperLimit - warningLimit, 1),
-                                backgroundColor: t.critSoft,
-                                borderWidth: 0,
-                                adjustScaleRange: false,
-                                drawTime: 'beforeDatasetsDraw',
-                            },
-                            warnBand: {
-                                type: 'box',
-                                yMin: warningLimit,
+                                yMin: lowerLimit,
                                 yMax: upperLimit,
-                                backgroundColor: t.warnSoft,
+                                backgroundColor: t.band,
                                 borderWidth: 0,
                                 adjustScaleRange: false,
                                 drawTime: 'beforeDatasetsDraw',
@@ -316,17 +303,17 @@ const Graph: FC<GraphProps> = ({ sensorType, upperLimit, lowerLimit, warningLimi
                                 type: 'line',
                                 yMin: upperLimit,
                                 yMax: upperLimit,
-                                borderColor: t.crit,
+                                borderColor: t.muted,
                                 borderWidth: 1,
-                                borderDash: [4, 4],
+                                borderDash: [2, 3],
                             },
                             warningLimit: {
                                 type: 'line',
                                 yMin: warningLimit,
                                 yMax: warningLimit,
-                                borderColor: t.warn,
+                                borderColor: t.muted,
                                 borderWidth: 1,
-                                borderDash: [4, 4],
+                                borderDash: [2, 3],
                             },
                             lowerLimit: {
                                 type: 'line',
@@ -334,7 +321,7 @@ const Graph: FC<GraphProps> = ({ sensorType, upperLimit, lowerLimit, warningLimi
                                 yMax: lowerLimit,
                                 borderColor: t.muted,
                                 borderWidth: 1,
-                                borderDash: [4, 4],
+                                borderDash: [2, 3],
                             },
                         },
                     },
@@ -348,9 +335,9 @@ const Graph: FC<GraphProps> = ({ sensorType, upperLimit, lowerLimit, warningLimi
     const displayKey = sensorType.toLowerCase().replace(/\s+/g, '');
     const displayTitle = DISPLAY_TITLE_MAP[displayKey] ?? sensorType;
     const limits = [
-        { tone: 'crit', label: 'Upper', value: upperLimit },
-        { tone: 'warn', label: 'Warning', value: warningLimit },
-        { tone: 'muted', label: 'Lower', value: lowerLimit },
+        { tone: 'muted', label: 'Upper limit', value: upperLimit },
+        ...(warningLimit !== upperLimit ? [{ tone: 'muted', label: 'Near the edge', value: warningLimit }] : []),
+        { tone: 'muted', label: 'Lower limit', value: lowerLimit },
     ];
 
     if (loading) {

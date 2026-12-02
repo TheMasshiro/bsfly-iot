@@ -2,8 +2,26 @@ html,
 body {
   font-family: var(--bs-font);
   font-size: var(--bs-fs-base);
+  font-optical-sizing: auto;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+  caret-color: var(--bs-accent);
+}
+
+::selection {
+  background: var(--bs-accent);
+  color: var(--bs-accent-ink);
+}
+
+* {
+  scrollbar-color: var(--bs-border-strong) transparent;
+  scrollbar-width: thin;
+}
+
+a {
+  color: var(--bs-accent);
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
 }
 
 ion-content {
@@ -30,14 +48,10 @@ ion-header.header-md {
   box-shadow: none;
 }
 
-ion-header .toolbar-border {
-  border-bottom: 1px solid var(--bs-border);
-}
-
 ion-button {
-  --border-radius: var(--bs-r-sm);
+  --border-radius: 0;
   --box-shadow: none;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0;
   text-transform: none;
   min-height: 44px;
@@ -45,6 +59,10 @@ ion-button {
 
 ion-button.button-small {
   min-height: 36px;
+}
+
+ion-button[fill="outline"] {
+  --border-width: 1px;
 }
 
 ion-item {
@@ -57,20 +75,60 @@ ion-item {
 ion-input,
 ion-textarea,
 ion-select {
-  --highlight-color-focused: var(--bs-brand);
-  --border-radius: var(--bs-r-sm);
+  --highlight-color-focused: var(--bs-accent);
+  --border-radius: 0;
   --border-color: var(--bs-border-strong);
   font-size: var(--bs-fs-base);
 }
 
+ion-input.input-fill-outline.sc-ion-input-md-h,
+ion-textarea.textarea-fill-outline.sc-ion-textarea-md-h,
+ion-select.select-fill-outline.sc-ion-select-md-h {
+  --border-radius: 0;
+}
+
+ion-checkbox {
+  --border-radius: 0;
+  --checkbox-background-checked: var(--bs-accent);
+  --border-color-checked: var(--bs-accent);
+  --checkmark-color: var(--bs-accent-ink);
+}
+
+ion-toggle {
+  --border-radius: 0;
+  --handle-border-radius: 0;
+  --track-background: var(--bs-border-strong);
+  --track-background-checked: var(--bs-wall);
+  --handle-background: var(--bs-surface);
+  --handle-background-checked: var(--bs-bg);
+  --handle-box-shadow: none;
+}
+
 ion-toast {
-  --border-radius: var(--bs-r-md);
-  --box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  --border-radius: 0;
+  --background: var(--bs-wall);
+  --color: var(--bs-bg);
+  --box-shadow: var(--bs-overlay-shadow);
   font-family: var(--bs-font);
+  font-weight: 600;
+}
+
+ion-toast.ion-color-danger {
+  --background: var(--bs-crit);
+  --color: var(--bs-crit-ink);
 }
 
 ion-modal {
-  --border-radius: var(--bs-r-lg);
+  --border-radius: 0;
+}
+
+ion-alert {
+  --background: var(--bs-surface);
+}
+
+ion-alert .alert-wrapper.sc-ion-alert-md {
+  border-radius: 0;
+  box-shadow: var(--bs-overlay-shadow);
 }
 
 ion-split-pane {
@@ -93,9 +151,10 @@ ion-split-pane {
   box-shadow: var(--bs-focus);
 }
 
-.mono {
-  font-family: var(--bs-mono);
+.mono,
+.num {
   font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
 }
 
 .muted {
@@ -107,19 +166,19 @@ ion-split-pane {
   width: 100%;
   max-width: var(--bs-page-max);
   margin: 0 auto;
-  padding: 16px 16px calc(24px + var(--ion-safe-area-bottom, 0px));
+  padding: 16px 16px calc(32px + var(--ion-safe-area-bottom, 0px));
 }
 
 .stack {
   display: grid;
-  gap: 16px;
+  gap: 28px;
   min-width: 0;
 }
 
 .card-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
+  gap: 28px;
   align-items: start;
 }
 
@@ -141,22 +200,18 @@ ion-split-pane {
 
 @media (min-width: 768px) {
   .page-container {
-    padding: 24px 24px 40px;
+    padding: 24px 28px 48px;
   }
 
   .card-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
+    gap: 32px 28px;
   }
 }
 
 @media (min-width: 1200px) {
   .page-container {
-    padding: 32px 40px 48px;
-  }
-
-  .card-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 32px 40px 56px;
   }
 }
 
@@ -167,4 +222,21 @@ ion-split-pane {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
+}
+
+.bs-page-head h1,
+.bs-card-title,
+.bs-empty h2,
+.devices-page .device-name,
+.devices-page .section-head h2,
+.backup-page .backup-device-name,
+.slab-head h2,
+.welcome-intro h1,
+.about-page .about-name,
+.chart-head h2,
+.alerts-head h2,
+.home-status .headline,
+.rack-light .what,
+.bs-device .name {
+  word-spacing: 0.12em;
 }

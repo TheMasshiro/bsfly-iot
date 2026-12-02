@@ -12,6 +12,7 @@ export function useReadingAlerts(readings: Record<Drawer, Snapshot>, enabled: bo
   useEffect(() => {
     if (!enabled) return;
     const active = new Set<string>();
+    const fresh: string[] = [];
     for (const drawer of DRAWERS) {
       for (const issue of issuesFor(drawer, readings[drawer])) {
         const key = `${drawer}|${issue.text.split(":")[0]}|${issue.status}`;
@@ -25,10 +26,11 @@ export function useReadingAlerts(readings: Record<Drawer, Snapshot>, enabled: bo
           message: issue.text,
           drawer: drawer === "Drawer 1" ? "drawer1" : "drawer2",
         });
-        if (issue.status === "crit") {
-          void present({ message: title, duration: 3000, position: "top", color: "danger" });
-        }
+        if (issue.status === "crit") fresh.push(title);
       }
+    }
+    if (fresh.length) {
+      void present({ message: fresh.length === 1 ? fresh[0] : `${fresh.length} readings out of range`, duration: 3000, position: "top", color: "danger" });
     }
     shown.current.forEach((k) => !active.has(k) && shown.current.delete(k));
   }, [readings, enabled, addNotification, present]);

@@ -1,35 +1,43 @@
 .backup-page .backup-layout {
   display: grid;
-  gap: 16px;
+  gap: 32px;
 }
 
 .backup-page .card-help {
   margin: 0;
+  max-width: 62ch;
   font-size: var(--bs-fs-sm);
+  line-height: 1.45;
   color: var(--bs-text-2);
 }
 
 .backup-page .card-help.warn {
+  padding: 8px 10px;
+  background: var(--bs-warn-soft);
   color: var(--bs-warn);
+  font-weight: 700;
 }
 
 .backup-page .backup-device-body {
   display: grid;
-  gap: 12px;
+  gap: 10px;
   justify-items: start;
 }
 
 .backup-page .backup-device-name {
   margin: 0;
-  font-size: var(--bs-fs-md);
-  font-weight: 600;
+  font-size: var(--bs-fs-xl);
+  font-weight: 800;
+  font-stretch: var(--bs-cond);
+  line-height: 1;
   overflow-wrap: anywhere;
 }
 
 .backup-page .backup-device-mac {
-  margin: 4px 0 0;
+  margin: 6px 0 0;
   font-size: var(--bs-fs-sm);
   color: var(--bs-text-2);
+  font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
 
@@ -39,70 +47,81 @@
 
 .backup-page .range {
   display: grid;
-  gap: 8px;
+  gap: 10px;
 }
 
 .backup-page .range-head {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
   gap: 8px;
 }
 
 .backup-page .range-title {
   margin: 0;
-  font-size: var(--bs-fs-md);
-  font-weight: 600;
+  font-size: var(--bs-fs-lg);
+  font-weight: 800;
+  font-stretch: var(--bs-cond);
 }
 
 .backup-page ion-range {
   --bar-background: var(--bs-border-strong);
-  --bar-background-active: var(--bs-brand);
-  --knob-background: var(--bs-brand);
-  --pin-background: var(--bs-brand);
-  --pin-color: var(--bs-brand-ink);
-  padding: 0 8px;
+  --bar-background-active: var(--bs-wall);
+  --bar-height: 3px;
+  --bar-border-radius: 0;
+  --knob-background: var(--bs-wall);
+  --knob-border-radius: 0;
+  --knob-size: 22px;
+  --knob-box-shadow: none;
+  --pin-background: var(--bs-wall);
+  --pin-color: var(--bs-bg);
+  padding: 0 4px;
 }
 
 .backup-page .metric-pair {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 16px;
+  gap: 0 20px;
+  margin-top: 12px;
 }
 
 .backup-page .export-section {
   display: grid;
   gap: 16px;
-  margin-top: 16px;
+  margin-top: 8px;
   padding-top: 16px;
-  border-top: 1px solid var(--bs-border);
+  border-top: 1px solid var(--bs-wall);
 }
 
 .backup-page .export-actions {
   display: grid;
-  gap: 10px;
+  gap: 8px;
 }
 
 .backup-page .export-more {
   display: grid;
   gap: 10px;
-  padding-top: 16px;
+  padding-top: 14px;
   border-top: 1px solid var(--bs-border);
 }
 
 .backup-page .more-label {
   margin: 0;
-  font-size: var(--bs-fs-sm);
-  font-weight: 600;
-  color: var(--bs-text-2);
+  font-size: var(--bs-fs-md);
+  font-weight: 800;
+  font-stretch: var(--bs-cond);
 }
 
 .backup-page .sd-status {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+  margin-top: 12px;
+}
+
+.backup-page .backup-storage .card-help + .card-help {
+  margin-top: 8px;
 }
 
 .backup-page .backup-storage .export-actions {
@@ -111,7 +130,8 @@
 
 .backup-page .backup-hint {
   align-self: start;
-  padding: 0 4px;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--bs-border);
 }
 
 .backup-page ion-button {
@@ -127,6 +147,7 @@
 @media (min-width: 1200px) {
   .backup-page .backup-layout {
     grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+    gap: 32px 48px;
     align-items: start;
   }
 
