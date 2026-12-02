@@ -119,7 +119,7 @@ export function useActuators(deviceId: string | undefined) {
       for (const drawer of DRAWERS) {
         for (const control of controlsFor(drawer)) {
           const ids = idsFor(deviceId, drawer, control);
-          next[drawer][control] = ids.some((id) => Boolean(all[id]));
+          next[drawer][control] = ids.some((id) => id in all && all[id] !== null && all[id] !== undefined) ? ids.some((id) => Boolean(all[id])) : undefined;
         }
       }
       setStates(next);

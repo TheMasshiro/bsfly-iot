@@ -47,7 +47,9 @@ export function reading(drawer: string, t = Date.now()) {
     humidity: +(64 + wave(t, 1.9e7, 5) + wave(t, 5.3e6, 1.5) + (d1 ? 0 : 3.2)).toFixed(2),
     timestamp: t,
   };
-  if (!d1) return { ...base, leftSubstrate: null, centerSubstrate: null, rightSubstrate: null, ammonia: null };
+  const alert = typeof sessionStorage !== "undefined" && sessionStorage.getItem("demo-scenario") === "alert";
+  if (!d1) return { ...base, ...(alert ? { humidity: 57.8 } : {}), leftSubstrate: null, centerSubstrate: null, rightSubstrate: null, ammonia: null };
+  if (alert) return { ...base, leftSubstrate: 68, centerSubstrate: 64, rightSubstrate: 73, ammonia: 27.4 };
   return {
     ...base,
     leftSubstrate: Math.round(66 + wave(t, 2.6e7, 6)),

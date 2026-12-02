@@ -1,19 +1,24 @@
 import { SignInButton } from "@clerk/clerk-react";
-import { CheckboxCustomEvent, IonButton, IonCheckbox, IonContent, IonIcon, IonPage } from "@ionic/react";
-import { cloudOutline, leafOutline, notificationsOutline, powerOutline, pulseOutline, thermometerOutline, waterOutline } from "ionicons/icons";
+import { CheckboxCustomEvent, IonButton, IonCheckbox, IonContent, IonPage } from "@ionic/react";
 import { FC, useRef, useState } from "react";
-import Card from "../../components/ui/Card";
-import Metric from "../../components/ui/Metric";
-import StatusPill from "../../components/ui/StatusPill";
 import Terms from "../../components/Terms/Terms";
 import BrandMark from "../../components/shell/BrandMark";
+import RackSection from "../Dashboard/RackSection";
+import "../Dashboard/Dashboard.css";
 import "./Welcome.css";
 
 const features = [
-    { icon: pulseOutline, title: "Live readings", detail: "Temperature, humidity, substrate moisture and ammonia for both drawers." },
-    { icon: notificationsOutline, title: "Alerts", detail: "Get a warning when a reading drifts out of range." },
-    { icon: powerOutline, title: "Controls", detail: "Switch the fans, heater, humidifier, pump and light." },
+    { title: "Both drawers at a glance", detail: "Temperature, humidity, substrate moisture and ammonia, drawn where each sensor sits." },
+    { title: "Out of range turns red", detail: "You get an alert the moment a reading leaves its range." },
+    { title: "Take over when you need to", detail: "Automatic runs the fans, heater, humidifier and pump. Switch to manual and do it yourself." },
 ];
+
+const now = Date.now();
+const sample = {
+    "Drawer 1": { temperature: 29.4, humidity: 64.2, leftSubstrate: 68, centerSubstrate: 64, rightSubstrate: 71, ammonia: 27.4, updatedAt: now },
+    "Drawer 2": { temperature: 29.8, humidity: 66.1, leftSubstrate: null, centerSubstrate: null, rightSubstrate: null, ammonia: null, updatedAt: now },
+};
+const sampleControls = { "Drawer 1": { Fan: true }, "Drawer 2": { Humidifier: true } };
 
 const Welcome: FC = () => {
     const [showTerms, setShowTerms] = useState(false);
@@ -39,13 +44,8 @@ const Welcome: FC = () => {
                         <ul className="welcome-features">
                             {features.map((feature) => (
                                 <li key={feature.title} className="welcome-feature">
-                                    <span className="feature-icon">
-                                        <IonIcon icon={feature.icon} aria-hidden="true" />
-                                    </span>
-                                    <span>
-                                        <strong>{feature.title}</strong>
-                                        <small>{feature.detail}</small>
-                                    </span>
+                                    <strong>{feature.title}</strong>
+                                    <span>{feature.detail}</span>
                                 </li>
                             ))}
                         </ul>
@@ -54,7 +54,6 @@ const Welcome: FC = () => {
                     <section className="welcome-cta" aria-label="Sign in">
                         <IonCheckbox
                             ref={agreeRef}
-                            color="success"
                             className={`terms-checkbox ${isValid ? 'ion-valid' : ''} ${isValid === false ? 'ion-invalid' : ''} ${isTouched ? 'ion-touched' : ''}`}
                             helperText="Agree to the terms before continuing"
                             errorText="You must agree to the terms to continue"
@@ -78,20 +77,24 @@ const Welcome: FC = () => {
                         </SignInButton>
                     </section>
 
-                    <aside className="welcome-preview" aria-label="Example readings">
-                        <Card title="Drawer readings" action={<StatusPill status="idle" plain>Example</StatusPill>}>
-                            <div className="preview-grid">
-                                <Metric label="Temperature" icon={thermometerOutline} value={29.4} unit="°C" status="ok" statusLabel="In range" />
-                                <Metric label="Humidity" icon={cloudOutline} value={64} digits={0} unit="%" status="ok" statusLabel="In range" />
-                                <Metric label="Ammonia" icon={leafOutline} value={18} digits={0} unit="ppm" status="warn" statusLabel="High" />
-                                <Metric label="Substrate moisture" icon={waterOutline} value={58} digits={0} unit="%" status="ok" statusLabel="In range" />
-                            </div>
-                            <p className="preview-note">Sample values for layout only. Your farm's readings appear after you sign in.</p>
-                        </Card>
+                    <aside className="welcome-preview" aria-label="Example rack drawing">
+                        <p className="preview-note">Example · sample values, not your farm</p>
+                        <div className="preview-frame" inert>
+                            <RackSection
+                                readings={sample}
+                                controls={sampleControls}
+                                canControl={false}
+                                lockReason={null}
+                                busy={null}
+                                stale={false}
+                                light={{ on: true, label: "6 h 20 min left", onOpen: () => undefined }}
+                                onToggle={() => undefined}
+                            />
+                        </div>
                     </aside>
 
                     <footer className="welcome-footer">
-                        <p>© 2026 Black Soldier Fly IoT</p>
+                        <p>© {new Date().getFullYear()} Black Soldier Fly IoT</p>
                     </footer>
                 </div>
             </IonContent>
