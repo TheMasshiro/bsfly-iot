@@ -33,7 +33,7 @@ const Menu: FC = () => {
             <BrandMark />
             <div className="bs-brand-text">
               <strong>BSFLY</strong>
-              <span>Larvae farm monitor</span>
+              <span>Larvae drawer monitor</span>
             </div>
           </div>
 

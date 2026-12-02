@@ -1,13 +1,15 @@
 .terms-body h2 {
   margin: 24px 0 6px;
-  font-size: var(--bs-fs-base);
-  font-weight: 600;
+  font-size: var(--bs-fs-md);
+  font-weight: 800;
+  font-stretch: var(--bs-cond);
   color: var(--bs-text);
 }
 
 .terms-body p,
 .terms-body li {
   margin: 0 0 8px;
+  max-width: 68ch;
   font-size: var(--bs-fs-sm);
   line-height: 1.6;
   color: var(--bs-text-2);

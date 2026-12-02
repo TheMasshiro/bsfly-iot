@@ -1,4 +1,4 @@
-import { IonIcon, useIonToast } from '@ionic/react';
+import { useIonToast } from '@ionic/react';
 import { lifecycleThresholds } from '../../config/thresholds';
 import { FC, useMemo, useState, useEffect, useCallback, useRef } from 'react';
 import { cloudOutline, thermometerOutline, waterOutline } from 'ionicons/icons';
@@ -9,7 +9,6 @@ import { offlineService } from '../../services/offline/OfflineService';
 import Graph from '../../components/Graph/Graph';
 import Page from '../../components/ui/Page';
 import Segmented from '../../components/ui/Segmented';
-import StatusPill from '../../components/ui/StatusPill';
 import { statusOf, statusText } from '../../components/ui/status';
 import { api, withToken } from '../../utils/api';
 import { actuatorService } from '../../services/socket/socket';
@@ -33,6 +32,12 @@ const EMPTY_SENSOR_VALUES: SensorValues = {
     centerSubstrate: null,
     rightSubstrate: null,
     ammonia: null,
+};
+
+const SENSOR_LABEL: Record<string, string> = {
+    'Left Substrate': 'Left',
+    'Center Substrate': 'Middle',
+    'Right Substrate': 'Right',
 };
 
 const formatAnalyticsValue = (sensor: string, value: number | null): string => {
@@ -180,7 +185,7 @@ const Analytics: FC = () => {
 
         const handleSensorUpdate = (data: any) => {
             const incomingDrawer = normalizeDrawerName(data?.drawerName);
-            if (incomingDrawer && incomingDrawer !== stage) return;
+            if (!incomingDrawer || incomingDrawer !== stage) return;
             const normalized = normalizeSensorValues(data);
             setSensorValuesByDrawer((prev) => ({
                 ...prev,
@@ -320,30 +325,34 @@ const Analytics: FC = () => {
             </div>
 
             <div className="trends-layout">
-                <div className="metric-list" role="group" aria-label="Readings">
-                    {sensorCurrentValues.map((sensor) => {
-                        const tile = sensor.tile;
-                        return (
-                            <button
-                                key={sensor.id}
-                                type="button"
-                                className="metric-tile"
-                                data-status={tile.status}
-                                aria-pressed={sensor.sensor === activeGraph?.sensor}
-                                onClick={() => setSelectedSegment(sensor.sensor)}
-                            >
-                                <span className="metric-tile-top">
-                                    <IonIcon icon={sensor.icon} aria-hidden="true" />
-                                    {sensor.sensor}
-                                </span>
-                                <span className="metric-tile-value mono">
-                                    {formatAnalyticsValue(sensor.sensor, sensor.reading)}
-                                    <small>{sensor.unit}</small>
-                                </span>
-                                <StatusPill status={tile.status}>{tile.label}</StatusPill>
-                            </button>
-                        );
-                    })}
+                <div className="sensor-list" role="group" aria-label="Readings">
+                    {[
+                        { group: 'Air', items: sensorCurrentValues.filter((s) => !s.sensor.endsWith('Substrate')) },
+                        { group: 'Substrate moisture', items: sensorCurrentValues.filter((s) => s.sensor.endsWith('Substrate')) },
+                    ]
+                        .filter((g) => g.items.length > 0)
+                        .map((g) => (
+                            <div key={g.group} className="sensor-group">
+                                <p className="sensor-group-name">{g.group}</p>
+                                {g.items.map((sensor) => (
+                                    <button
+                                        key={sensor.id}
+                                        type="button"
+                                        className="sensor-row"
+                                        data-status={sensor.tile.status}
+                                        aria-pressed={sensor.sensor === activeGraph?.sensor}
+                                        onClick={() => setSelectedSegment(sensor.sensor)}
+                                    >
+                                        <span className="sensor-name">{SENSOR_LABEL[sensor.sensor] ?? sensor.sensor}</span>
+                                        <span className="sensor-value num">
+                                            {formatAnalyticsValue(sensor.sensor, sensor.reading)}
+                                            <small>{sensor.unit}</small>
+                                        </span>
+                                        <span className="sensor-word">{sensor.tile.label}</span>
+                                    </button>
+                                ))}
+                            </div>
+                        ))}
                 </div>
 
                 <div className="trend-chart">

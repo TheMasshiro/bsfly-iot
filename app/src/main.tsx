@@ -11,16 +11,16 @@ const isDark = applyTheme() === 'dark'
 const clerkAppearance = {
     baseTheme: isDark ? dark : undefined,
     variables: {
-        colorPrimary: isDark ? '#7cc487' : '#2e6b3a',
-        colorBackground: isDark ? '#161b18' : '#ffffff',
-        colorText: isDark ? '#e6ebe6' : '#1b1f1a',
-        colorTextSecondary: isDark ? '#a2aca4' : '#565c53',
-        colorDanger: isDark ? '#f07167' : '#b3261e',
-        fontFamily: '"IBM Plex Sans", system-ui, sans-serif',
-        borderRadius: '10px',
+        colorPrimary: isDark ? '#e3e7e9' : '#15191c',
+        colorBackground: isDark ? '#181c20' : '#ffffff',
+        colorText: isDark ? '#e3e7e9' : '#15191c',
+        colorTextSecondary: isDark ? '#a3acb3' : '#49535a',
+        colorDanger: isDark ? '#ff5d45' : '#c4321d',
+        fontFamily: '"Archivo Variable", system-ui, sans-serif',
+        borderRadius: '0px',
     },
     elements: {
-        card: { boxShadow: 'none', border: isDark ? '1px solid #252d29' : '1px solid #e3e1d8' },
+        card: { boxShadow: 'none', border: isDark ? '1px solid #4a535b' : '1px solid #15191c' },
     },
 }
 
