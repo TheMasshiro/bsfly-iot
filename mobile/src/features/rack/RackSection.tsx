@@ -1,10 +1,11 @@
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Pressable, StyleSheet, View, useWindowDimensions, type PressableStateCallbackType } from "react-native";
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
-import Svg, { Defs, Line, Pattern, Rect } from "react-native-svg";
+import Svg, { Line } from "react-native-svg";
 import { useTheme } from "@/theme";
 import { Icon, Text, focusRing, type WebPressState } from "@/components/ui";
 import { useKeyboardFocusMode } from "@/platform/focusVisible";
+import { Hatch } from "@/components/Hatch";
 import { formatRelativeTime } from "@/utils/time";
 import { readingsFor, scoreFor, type Reading } from "./insights";
 import { DRAWERS, controlsFor, type ControlName, type Drawer, type Snapshot } from "./useFarmData";
@@ -109,21 +110,6 @@ function Probe({ r, soil, stale, size }: { r: Reading; soil?: boolean; stale: bo
         </Text>
       )}
     </View>
-  );
-}
-
-function Hatch({ color, bg }: { color: string; bg: string }) {
-  const id = "hatch" + useId().replace(/[^a-zA-Z0-9]/g, "");
-  return (
-    <Svg style={[StyleSheet.absoluteFill, { pointerEvents: "none" }]}>
-      <Defs>
-        <Pattern id={id} patternUnits="userSpaceOnUse" width={8} height={8} patternTransform="rotate(45)">
-          <Rect x={0} y={0} width={8} height={8} fill={bg} />
-          <Rect x={0} y={0} width={1.25} height={8} fill={color} />
-        </Pattern>
-      </Defs>
-      <Rect x={0} y={0} width="100%" height="100%" fill={`url(#${id})`} />
-    </Svg>
   );
 }
 
