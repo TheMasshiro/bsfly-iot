@@ -1,8 +1,10 @@
+import { useState } from "react";
 import { Linking, Pressable, StyleSheet, View, useWindowDimensions, type PressableStateCallbackType } from "react-native";
 import Constants from "expo-constants";
 import { useTheme } from "@/theme";
 import { Card, Icon, Page, Text, TextLink, focusRing, type IconName, type WebPressState } from "@/components/ui";
 import { useKeyboardFocusMode } from "@/platform/focusVisible";
+import { Terms } from "@/components/Terms";
 
 const APP_VERSION = Constants.expoConfig?.version ?? "1.0.0";
 
@@ -21,14 +23,14 @@ const links: { href: string; icon: IconName; title: string; detail: string }[] =
   { href: "https://github.com/TheMasshiro/bsfly-iot/blob/main/LICENSE", icon: "ribbon-outline", title: "MIT License", detail: "Open source software" },
 ];
 
-function LinkRow({ href, icon, title, detail }: (typeof links)[number]) {
+function LinkRow({ href, icon, title, detail, onPress }: Omit<(typeof links)[number], "href"> & { href?: string; onPress?(): void }) {
   const { c } = useTheme();
   const keyboard = useKeyboardFocusMode();
   return (
     <Pressable
-      accessibilityRole="link"
+      accessibilityRole={href ? "link" : "button"}
       accessibilityLabel={`${title}, ${detail}`}
-      onPress={() => void Linking.openURL(href)}
+      onPress={() => (href ? void Linking.openURL(href) : onPress?.())}
       style={(s: PressableStateCallbackType) => [styles.linkRow, { borderBottomColor: c.border }, (s as WebPressState).focused && keyboard && focusRing(c)]}
     >
       {(s: PressableStateCallbackType) => (
@@ -52,6 +54,7 @@ export default function About() {
   const { width } = useWindowDimensions();
   const two = width >= 768;
   const name = Math.min(56, Math.max(34, 0.09 * width));
+  const [termsOpen, setTermsOpen] = useState(false);
 
   return (
     <Page title="About" subtitle="What the system does, who built it, and where to get help.">
@@ -123,6 +126,7 @@ export default function About() {
               {links.map((l) => (
                 <LinkRow key={l.title} {...l} />
               ))}
+              <LinkRow icon="shield-checkmark-outline" title="Terms and conditions" detail="Privacy, cookies and how the app may be used" onPress={() => setTermsOpen(true)} />
             </View>
           </Card>
         </View>
@@ -131,6 +135,7 @@ export default function About() {
       <Text color="text2" style={[styles.footer, { borderTopColor: c.border }]}>
         {`© ${new Date().getFullYear()} Black Soldier Fly IoT`}
       </Text>
+      <Terms open={termsOpen} onClose={() => setTermsOpen(false)} />
     </Page>
   );
 }

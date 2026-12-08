@@ -4,14 +4,16 @@ import { useKeyboardFocusMode } from "@/platform/focusVisible";
 import { Text } from "./Text";
 import { focusRing, type WebPressState } from "./focusRing";
 
-export function TextLink({ href, label }: { href: string; label: string }) {
+type Props = { label: string } & ({ href: string; onPress?: never } | { onPress(): void; href?: never });
+
+export function TextLink({ href, label, onPress }: Props) {
   const { c } = useTheme();
   const keyboard = useKeyboardFocusMode();
   return (
     <Pressable
-      accessibilityRole="link"
+      accessibilityRole={href ? "link" : "button"}
       accessibilityLabel={label}
-      onPress={() => void Linking.openURL(href)}
+      onPress={() => (href ? void Linking.openURL(href) : onPress?.())}
       style={(s: PressableStateCallbackType) => [styles.hit, (s as WebPressState).focused && keyboard && focusRing(c)]}
     >
       <Text style={[styles.text, { color: c.accent }]}>{label}</Text>
