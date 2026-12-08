@@ -106,7 +106,7 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          tools="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
           built=android/app/build/outputs/apk/release/app-release.apk
           apk="$RUNNER_TEMP/bsfly-iot-$APP_VERSION.apk"
           if [[ -n "$ANDROID_KEYSTORE_BASE64" ]]; then
