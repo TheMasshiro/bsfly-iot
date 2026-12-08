@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="500" viewBox="0 0 1000 500" role="img" aria-labelledby="title">
+<title id="title">BSFLY IoT system overview: the ESP32 talks MQTT to the broker and HTTPS to the API; the app calls the API over REST and gets live data from the broker; the API stores data in PostgreSQL</title>
+<defs>
+<style>
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif}
+.card{fill:#f6f8f9;stroke:#d8dde0}
+.band{fill:#eaeef0}
+.cap{fill:#7a858c;font-size:11px;font-weight:700;letter-spacing:.12em}
+.node{fill:#fff;stroke:#cdd2d4}
+.t{fill:#15191c;font-size:15px;font-weight:650}
+.s{fill:#5f6a72;font-size:12.5px}
+.e{fill:none;stroke:#8f989e;stroke-width:1.6}
+.d{stroke-dasharray:5 4}
+.ah{fill:#8f989e}
+.lb{fill:#f6f8f9}
+.l{fill:#49535a;font-size:12px;font-weight:600}
+.dev{fill:#a47a3a}.cld{fill:#1f5fd1}.app{fill:#2e6b3a}.sto{fill:#5f6a72}
+.devs{stroke:#a47a3a}.clds{stroke:#1f5fd1}.apps{stroke:#2e6b3a}.stos{stroke:#5f6a72}
+.num{fill:#15191c}.numt{fill:#fff;font-size:11px;font-weight:700}
+.life{stroke:#cdd2d4;stroke-width:1.4;stroke-dasharray:3 4}
+@media (prefers-color-scheme: dark){
+.card{fill:#161b21;stroke:#2b3238}
+.band{fill:#1c2228}
+.cap{fill:#7f8a91}
+.node{fill:#1f2429;stroke:#353d44}
+.t{fill:#e8ecee}
+.s{fill:#9aa4ab}
+.e{stroke:#6f7a81}
+.ah{fill:#6f7a81}
+.lb{fill:#161b21}
+.l{fill:#b9c1c6}
+.dev{fill:#d6a95f}.cld{fill:#7aa7ff}.app{fill:#6cbf7b}.sto{fill:#9aa4ab}
+.devs{stroke:#d6a95f}.clds{stroke:#7aa7ff}.apps{stroke:#6cbf7b}.stos{stroke:#9aa4ab}
+.num{fill:#e8ecee}.numt{fill:#15191c}
+.life{stroke:#3a434a}
+}</style>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 1 L10 5 L0 9 z"/></marker>
+</defs>
+<rect class="card" x="0.5" y="0.5" width="999" height="499" rx="14"/>
+<rect class="band" x="20" y="20" width="250" height="460" rx="10"/><text class="cap" x="34" y="42">FARM</text>
+<rect class="band" x="290" y="20" width="420" height="460" rx="10"/><text class="cap" x="304" y="42">CLOUD</text>
+<rect class="band" x="730" y="20" width="250" height="460" rx="10"/><text class="cap" x="744" y="42">YOU</text>
+<path class="e" d="M145 200 L145 102 L400 102" marker-end="url(#a)" marker-start="url(#a)"/>
+<g><rect class="lb" x="250" y="91" width="44" height="22" rx="11"/><text class="l" text-anchor="middle" x="272" y="106">MQTT</text></g>
+<path class="e" d="M600 102 L855 102 L855 200" marker-end="url(#a)"/>
+<g><rect class="lb" x="687.5" y="91" width="79" height="22" rx="11"/><text class="l" text-anchor="middle" x="727" y="106">live data</text></g>
+<path class="e" d="M145 284 L145 312 L400 312" marker-end="url(#a)"/>
+<g><rect class="lb" x="246.5" y="301" width="51" height="22" rx="11"/><text class="l" text-anchor="middle" x="272" y="316">HTTPS</text></g>
+<path class="e" d="M855 284 L855 312 L600 312" marker-end="url(#a)"/>
+<g><rect class="lb" x="705" y="301" width="44" height="22" rx="11"/><text class="l" text-anchor="middle" x="727" y="316">REST</text></g>
+<path class="e" d="M500 144 L500 270" marker-end="url(#a)" marker-start="url(#a)"/>
+<g><rect class="lb" x="478" y="196" width="44" height="22" rx="11"/><text class="l" text-anchor="middle" x="500" y="211">MQTT</text></g>
+<path class="e" d="M500 354 L500 400" marker-end="url(#a)"/>
+<g><rect class="node" x="45" y="200" width="200" height="84" rx="10"/><rect class="dev" x="45" y="212" width="4" height="60" rx="2"/><text class="dev" x="65" y="226.5" style="font-size:11.5px;font-weight:600;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">firmware/</text><text class="t" x="65" y="246.5">ESP32</text><text class="s" x="65" y="264.5">sensors + relays</text></g>
+<g><rect class="node" x="400" y="60" width="200" height="84" rx="10"/><rect class="cld" x="400" y="72" width="4" height="60" rx="2"/><text class="t" x="420" y="98">MQTT broker</text><text class="s" x="420" y="116">EMQX</text></g>
+<g><rect class="node" x="400" y="270" width="200" height="84" rx="10"/><rect class="cld" x="400" y="282" width="4" height="60" rx="2"/><text class="cld" x="420" y="296.5" style="font-size:11.5px;font-weight:600;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">server/</text><text class="t" x="420" y="316.5">API</text><text class="s" x="420" y="334.5">Express + Drizzle</text></g>
+<g><path class="node" d="M410 409 A90 9 0 0 1 590 409 V465 A90 9 0 0 1 410 465 Z"/>
+<path class="node" style="fill:none" d="M410 409 A90 9 0 0 0 590 409"/>
+<rect class="sto" x="482" y="469" width="36" height="3" rx="1.5"/>
+<text class="t" text-anchor="middle" x="500" y="437.5">PostgreSQL</text>
+<text class="s" text-anchor="middle" x="500" y="456.5">Neon</text></g>
+<g><rect class="node" x="755" y="200" width="200" height="84" rx="10"/><rect class="app" x="755" y="212" width="4" height="60" rx="2"/><text class="app" x="775" y="226.5" style="font-size:11.5px;font-weight:600;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">mobile/</text><text class="t" x="775" y="246.5">App</text><text class="s" x="775" y="264.5">Android + web</text></g>
+</svg>

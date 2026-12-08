@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="400" viewBox="0 0 1000 400" role="img" aria-labelledby="title">
+<title id="title">Adding a device: in the app, open Devices and Add the MAC and name; the app shows the API key once; paste it into DEVICE_API_KEY and flash the ESP32; its heartbeat makes it show Online; share the join code with teammates.</title>
+<defs>
+<style>
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif}
+.card{fill:#f6f8f9;stroke:#d8dde0}
+.band{fill:#eaeef0}
+.cap{fill:#7a858c;font-size:11px;font-weight:700;letter-spacing:.12em}
+.node{fill:#fff;stroke:#cdd2d4}
+.t{fill:#15191c;font-size:15px;font-weight:650}
+.s{fill:#5f6a72;font-size:12.5px}
+.e{fill:none;stroke:#8f989e;stroke-width:1.6}
+.d{stroke-dasharray:5 4}
+.ah{fill:#8f989e}
+.lb{fill:#f6f8f9}
+.l{fill:#49535a;font-size:12px;font-weight:600}
+.dev{fill:#a47a3a}.cld{fill:#1f5fd1}.app{fill:#2e6b3a}.sto{fill:#5f6a72}
+.devs{stroke:#a47a3a}.clds{stroke:#1f5fd1}.apps{stroke:#2e6b3a}.stos{stroke:#5f6a72}
+.num{fill:#15191c}.numt{fill:#fff;font-size:11px;font-weight:700}
+.life{stroke:#cdd2d4;stroke-width:1.4;stroke-dasharray:3 4}
+@media (prefers-color-scheme: dark){
+.card{fill:#161b21;stroke:#2b3238}
+.band{fill:#1c2228}
+.cap{fill:#7f8a91}
+.node{fill:#1f2429;stroke:#353d44}
+.t{fill:#e8ecee}
+.s{fill:#9aa4ab}
+.e{stroke:#6f7a81}
+.ah{fill:#6f7a81}
+.lb{fill:#161b21}
+.l{fill:#b9c1c6}
+.dev{fill:#d6a95f}.cld{fill:#7aa7ff}.app{fill:#6cbf7b}.sto{fill:#9aa4ab}
+.devs{stroke:#d6a95f}.clds{stroke:#7aa7ff}.apps{stroke:#6cbf7b}.stos{stroke:#9aa4ab}
+.num{fill:#e8ecee}.numt{fill:#15191c}
+.life{stroke:#3a434a}
+}</style>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 1 L10 5 L0 9 z"/></marker>
+</defs>
+<rect class="card" x="0.5" y="0.5" width="999" height="399" rx="14"/>
+<line class="life" x1="160" y1="72" x2="160" y2="372"/>
+<line class="life" x1="500" y1="72" x2="500" y2="372"/>
+<line class="life" x1="840" y1="72" x2="840" y2="372"/>
+<g><rect class="node" x="80" y="28" width="160" height="44" rx="22"/><rect class="sto" x="98" y="46" width="8" height="8" rx="4"/><text class="t" text-anchor="middle" x="166" y="55">You</text></g>
+<g><rect class="node" x="420" y="28" width="160" height="44" rx="22"/><rect class="app" x="438" y="46" width="8" height="8" rx="4"/><text class="t" text-anchor="middle" x="506" y="55">App</text></g>
+<g><rect class="node" x="760" y="28" width="160" height="44" rx="22"/><rect class="dev" x="778" y="46" width="8" height="8" rx="4"/><text class="t" text-anchor="middle" x="846" y="55">ESP32</text></g>
+<path class="e" d="M168 130 L492 130" marker-end="url(#a)"/><g><rect class="lb" x="227" y="96" width="206" height="24" rx="6"/><circle class="num" cx="233" cy="108" r="10"/><text class="numt" text-anchor="middle" x="233" y="112">1</text><text class="l" style="font-size:13px" x="249" y="113">Devices → Add (MAC + name)</text></g>
+<path class="e d" d="M492 186 L168 186" marker-end="url(#a)"/><g><rect class="lb" x="248" y="152" width="164" height="24" rx="6"/><circle class="num" cx="254" cy="164" r="10"/><text class="numt" text-anchor="middle" x="254" y="168">2</text><text class="l" style="font-size:13px" x="270" y="169">API key (shown once)</text></g>
+<path class="e" d="M168 242 L832 242" marker-end="url(#a)"/><g><rect class="lb" x="358.5" y="208" width="283" height="24" rx="6"/><circle class="num" cx="364.5" cy="220" r="10"/><text class="numt" text-anchor="middle" x="364.5" y="224">3</text><text class="l" style="font-size:13px" x="380.5" y="225">Paste into DEVICE_API_KEY, then flash</text></g>
+<path class="e" d="M832 298 L508 298" marker-end="url(#a)"/><g><rect class="lb" x="574" y="264" width="192" height="24" rx="6"/><circle class="num" cx="580" cy="276" r="10"/><text class="numt" text-anchor="middle" x="580" y="280">4</text><text class="l" style="font-size:13px" x="596" y="281">Heartbeat → shows Online</text></g>
+<path class="e" d="M168 354 L492 354" marker-end="url(#a)"/><g><rect class="lb" x="251.5" y="320" width="157" height="24" rx="6"/><circle class="num" cx="257.5" cy="332" r="10"/><text class="numt" text-anchor="middle" x="257.5" y="336">5</text><text class="l" style="font-size:13px" x="273.5" y="337">Share the join code</text></g>
+</svg>
