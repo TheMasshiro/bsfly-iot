@@ -28,7 +28,7 @@
 
 1. App backgrounded then foregrounded (Android) or tab hidden then shown (web): MQTT reconnects and live readings resume within one refresh cycle (5 s), with no duplicate subscriptions. Test in Task 3 and Task 7.
 2. Launch with no network: cached devices and last readings show with the offline banner, not a blank screen or endless spinner. Test in Task 2 and Task 8.
-3. Long session: the Clerk token expires; the next REST call and MQTT reconnect use a fresh token from `getToken()`, never a cached string. Test in Task 3.
+3. Long session: the Clerk token expires; the next REST call uses a fresh token from `getToken()`, never a cached string. MQTT keeps the broker username/password from env, as today. Test in Task 3.
 4. Android font scale 200%: reading tags and nav labels truncate or wrap inside their box and never overlap the slab walls. Check in Task 8 and Task 14 (web: 200% zoom at 360px).
 5. Web reload or deep link to `/data/backup`: signed out goes to `/welcome`; signed in stays. Test in Task 7.
 
