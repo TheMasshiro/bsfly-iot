@@ -5,6 +5,7 @@ export const API_URL = env.backendUrl.replace(/\/+$/, "");
 
 export const api = axios.create({
   baseURL: API_URL,
+  timeout: 45000,
   headers: {
     "Content-Type": "application/json",
   },
