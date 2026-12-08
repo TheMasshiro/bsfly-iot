@@ -1,4 +1,5 @@
 import { ActivityIndicator, Pressable, StyleSheet, View, type PressableStateCallbackType } from "react-native";
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from "react-native-reanimated";
 import { useTheme } from "@/theme";
 import { useKeyboardFocusMode } from "@/platform/focusVisible";
 import { Icon, type IconName } from "./Icon";
@@ -27,9 +28,18 @@ export function Button({ kind = "primary", label, icon, onPress, disabled, busy,
   const fill = { primary: c.wall, outline: "transparent", quiet: "transparent", danger: c.crit }[kind];
   const ink = { primary: c.bg, outline: c.text, quiet: c.text, danger: c.critInk }[kind];
   const line = kind === "outline" ? c.borderStrong : fill;
+  const reduce = useReducedMotion();
+  const scale = useSharedValue(1);
+  const pressStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
+  const squeeze = (to: number) => {
+    if (!reduce) scale.set(withSpring(to, { damping: 18, stiffness: 420 }));
+  };
 
   return (
+    <Animated.View style={[block ? styles.block : styles.hug, pressStyle]}>
     <Pressable
+      onPressIn={() => squeeze(0.96)}
+      onPressOut={() => squeeze(1)}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ disabled: off, busy: !!busy }}
@@ -56,11 +66,13 @@ export function Button({ kind = "primary", label, icon, onPress, disabled, busy,
         </Text>
       </View>
     </Pressable>
+    </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  base: { minHeight: 44, paddingHorizontal: 16, borderWidth: 1, justifyContent: "center", alignItems: "center", alignSelf: "flex-start" },
+  base: { minHeight: 44, paddingHorizontal: 16, borderWidth: 1, justifyContent: "center", alignItems: "center", alignSelf: "stretch" },
+  hug: { alignSelf: "flex-start" },
   small: { minHeight: 36, paddingHorizontal: 12 },
   block: { alignSelf: "stretch" },
   row: { flexDirection: "row", alignItems: "center", gap: 8 },
