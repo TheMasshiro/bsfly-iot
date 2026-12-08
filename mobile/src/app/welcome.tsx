@@ -1,14 +1,16 @@
 import { useState } from "react";
 import { ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
-import { Redirect } from "expo-router";
+import { Redirect, useRouter } from "expo-router";
+import Animated, { ZoomIn, useReducedMotion } from "react-native-reanimated";
+import { useEnter } from "@/components/motion";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "@/theme";
-import { Text } from "@/components/ui";
+import { Button, Icon, Text, TextLink } from "@/components/ui";
 import { Checkbox } from "@/components/Checkbox";
 import { Terms } from "@/components/Terms";
+import { TERMS_UPDATED, useTermsAcceptance } from "@/features/terms/terms";
 import { BrandMark } from "@/components/shell/BrandMark";
 import { useAuth } from "@/auth";
-import { SignInAction } from "@/auth/SignInAction";
 import { RackSection } from "@/features/rack/RackSection";
 
 const now = Date.now();
@@ -16,6 +18,7 @@ const sample = {
   "Drawer 1": { temperature: 29.4, humidity: 64.2, leftSubstrate: 68, centerSubstrate: 64, rightSubstrate: 71, ammonia: 27.4, updatedAt: now },
   "Drawer 2": { temperature: 29.8, humidity: 66.1, leftSubstrate: null, centerSubstrate: null, rightSubstrate: null, ammonia: null, updatedAt: now },
 };
+const longDate = (at: number) => new Date(at).toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
 const sampleControls = { "Drawer 1": { Fan: true }, "Drawer 2": { Humidifier: true } };
 
 const features = [
@@ -26,12 +29,15 @@ const features = [
 
 export default function Welcome() {
   const { isLoaded, isSignedIn } = useAuth();
+  const router = useRouter();
+  const enter = useEnter();
+  const reduce = useReducedMotion();
   const { c } = useTheme();
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const [agreed, setAgreed] = useState(false);
+  const terms = useTermsAcceptance();
   const [touched, setTouched] = useState(false);
-  const [showTerms, setShowTerms] = useState(false);
+  const [sheet, setSheet] = useState<"agree" | "read" | null>(null);
   if (isLoaded && isSignedIn) return <Redirect href="/dashboard" />;
 
   const wide = width >= 960;
@@ -43,39 +49,54 @@ export default function Welcome() {
         <View style={[styles.col, wide && styles.colLeft]}>
           <View>
             <View style={[styles.brand, { borderBottomColor: c.wall }]}>
-              <BrandMark size={40} />
+              <Animated.View entering={reduce ? undefined : ZoomIn.springify().damping(12)}>
+                <BrandMark size={40} />
+              </Animated.View>
               <Text style={styles.brandName}>BSFLY</Text>
             </View>
+            <Animated.View entering={enter(1)}>
             <Text accessibilityRole="header" style={[styles.h1, { fontSize: h1, lineHeight: h1 * 0.92, letterSpacing: -0.02 * h1, maxWidth: h1 * 7.5 }]}>
               Watch your larvae drawers from your phone.
             </Text>
+            </Animated.View>
             <View style={[styles.features, { borderTopColor: c.wall }]}>
-              {features.map((f) => (
-                <View key={f.title} style={[styles.feature, { borderBottomColor: c.border }]}>
+              {features.map((f, i) => (
+                <Animated.View key={f.title} entering={enter(2 + i)} style={[styles.feature, { borderBottomColor: c.border }]}>
                   <Text style={styles.featureTitle}>{f.title}</Text>
                   <Text variant="caption" color="text2" style={styles.featureDetail}>
                     {f.detail}
                   </Text>
-                </View>
+                </Animated.View>
               ))}
             </View>
           </View>
-          <View accessibilityLabel="Sign in" style={[styles.cta, wide && styles.ctaWide]}>
-            <Checkbox
-              checked={agreed}
-              label="I agree to the terms and conditions"
-              helper="Agree to the terms before continuing"
-              error={touched && !agreed ? "You must agree to the terms to continue" : undefined}
-              onChange={(next) => {
-                setTouched(true);
-                setAgreed(next);
-                if (next) setShowTerms(true);
-              }}
-            />
-            <SignInAction disabled={!agreed} />
-          </View>
+          <Animated.View entering={enter(5)} accessibilityLabel="Sign in" style={[styles.cta, wide && styles.ctaWide]}>
+            {terms.accepted ? (
+              <Animated.View entering={enter(0)} style={styles.agreed}>
+                <Icon name="checkmark-circle-outline" size={20} color="text2" />
+                <View style={styles.agreedBody}>
+                  <Text color="text2" style={styles.agreedText}>
+                    {terms.acceptedAt ? `You agreed to the terms on ${longDate(terms.acceptedAt)}.` : "You agreed to the terms."}
+                  </Text>
+                  <TextLink label="Read them" onPress={() => setSheet("read")} />
+                </View>
+              </Animated.View>
+            ) : (
+              <Checkbox
+                checked={false}
+                label="I agree to the terms and conditions"
+                helper={terms.outdated ? `The terms changed on ${TERMS_UPDATED}. Read and agree to them again.` : "Read and agree to the terms before continuing"}
+                error={touched ? "You must agree to the terms to continue" : undefined}
+                onChange={() => setSheet("agree")}
+              />
+            )}
+            <View style={styles.actions}>
+              <Button block label="Sign in" disabled={!terms.accepted} onPress={() => router.push("/sign-in")} />
+              <Button block kind="outline" label="Create an account" disabled={!terms.accepted} onPress={() => router.push("/sign-up")} />
+            </View>
+          </Animated.View>
         </View>
-        <View accessibilityLabel="Example rack drawing" style={[styles.preview, wide && styles.previewWide]}>
+        <Animated.View entering={enter(3)} accessibilityLabel="Example rack drawing" style={[styles.preview, wide && styles.previewWide]}>
           <Text style={[styles.previewNote, { borderColor: c.borderStrong, color: c.text2 }]}>Example · sample values, not your farm</Text>
           <View style={styles.previewFrame} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
             <RackSection
@@ -89,12 +110,26 @@ export default function Welcome() {
               onToggle={() => undefined}
             />
           </View>
-        </View>
+        </Animated.View>
       </View>
       <Text variant="caption" color="text2" style={[styles.footer, { borderTopColor: c.border }]}>
         © {new Date().getFullYear()} Black Soldier Fly IoT
       </Text>
-      <Terms open={showTerms} onClose={() => setShowTerms(false)} />
+      <Terms
+        open={sheet !== null}
+        onClose={() => {
+          if (sheet === "agree") setTouched(true);
+          setSheet(null);
+        }}
+        onAgree={
+          sheet === "agree"
+            ? () => {
+                terms.accept();
+                setSheet(null);
+              }
+            : undefined
+        }
+      />
     </ScrollView>
   );
 }
@@ -117,6 +152,10 @@ const styles = StyleSheet.create({
   featureTitle: { fontFamily: "Archivo-800", fontSize: 17, lineHeight: 22 },
   featureDetail: { maxWidth: 520, lineHeight: 19 },
   cta: { gap: 18 },
+  actions: { gap: 10 },
+  agreed: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
+  agreedBody: { flex: 1, minWidth: 0 },
+  agreedText: { fontFamily: "Archivo-600" },
   ctaWide: { maxWidth: 420 },
   footer: { marginTop: "auto", paddingTop: 14, borderTopWidth: 1, fontSize: 12 },
 });

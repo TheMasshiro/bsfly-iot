@@ -20,7 +20,7 @@ import { installDemo } from "@/demo/install";
 if (env.demo) installDemo();
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
-const HYDRATE = ["bsfly_cache_", "bsfly-theme", "demo-", STORAGE_KEYS.DEVICE_ID];
+const HYDRATE = ["bsfly_cache_", "bsfly-theme", "demo-", STORAGE_KEYS.DEVICE_ID, STORAGE_KEYS.TERMS];
 
 export default function RootLayout() {
   const fonts = useAppFonts();
