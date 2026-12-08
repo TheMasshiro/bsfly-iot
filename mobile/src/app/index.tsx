@@ -1,17 +1,8 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Redirect } from "expo-router";
+import { useAuth } from "@/auth";
 
 export default function Index() {
-  return (
-    <View style={styles.container}>
-      <Text>BSFly IoT</Text>
-    </View>
-  );
+  const { isLoaded, isSignedIn } = useAuth();
+  if (!isLoaded) return null;
+  return <Redirect href={isSignedIn ? "/dashboard" : "/welcome"} />;
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
