@@ -142,8 +142,7 @@ export default function Light() {
 
   useEffect(() => {
     if (!deviceId) return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    void fetchState();
+    const first = setTimeout(() => void fetchState(), 0);
     const onLight = (state: unknown) => {
       const next = normalizeLightState(state);
       if (next) {
@@ -152,7 +151,10 @@ export default function Light() {
       }
     };
     actuatorService.on(lightId, onLight);
-    return () => actuatorService.off(lightId, onLight);
+    return () => {
+      clearTimeout(first);
+      actuatorService.off(lightId, onLight);
+    };
   }, [deviceId, lightId, fetchState]);
 
   useFocusEffect(

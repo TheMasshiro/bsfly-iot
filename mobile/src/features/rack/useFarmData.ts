@@ -77,8 +77,7 @@ export function useDrawerReadings(deviceId: string | undefined, getToken: () => 
 
   useEffect(() => {
     if (!deviceId) return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    void refresh();
+    const first = setTimeout(() => void refresh(), 0);
 
     const onSensor = (data: any) => {
       const drawer = toDrawer(data?.drawerName);
@@ -87,7 +86,10 @@ export function useDrawerReadings(deviceId: string | undefined, getToken: () => 
       setLoading(false);
     };
     actuatorService.onSensor(deviceId, onSensor);
-    return () => actuatorService.offSensor(deviceId, onSensor);
+    return () => {
+      clearTimeout(first);
+      actuatorService.offSensor(deviceId, onSensor);
+    };
   }, [deviceId, refresh]);
 
   return { readings, loading, failed, refresh };
