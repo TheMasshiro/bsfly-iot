@@ -6,15 +6,7 @@
 
 IoT environmental control for Black Soldier Fly larvae farming. An ESP32 reads the sensors in each drawer and switches the fans, heater, humidifiers, pump and grow light. You watch and control it from your phone or a browser.
 
-```mermaid
-flowchart LR
-  ESP[ESP32<br/>firmware/] <-->|MQTT| B[(Broker)]
-  B <-->|MQTT| API[API<br/>server/]
-  ESP -->|HTTPS| API
-  API --> DB[(PostgreSQL)]
-  APP[App<br/>mobile/] -->|REST| API
-  B -->|live data| APP
-```
+![System overview: ESP32, MQTT broker, API, PostgreSQL and the app](docs/diagrams/overview.svg)
 
 ## Get the app
 
@@ -33,16 +25,7 @@ flowchart LR
 
 ## How it works
 
-```mermaid
-flowchart TD
-  S[Sensors every 5 s] --> C{AUTO mode?}
-  C -->|yes| R[ESP32 switches relays itself]
-  C -->|no| W[Waits for commands from the app]
-  S --> P[Publish to MQTT]
-  P --> D[(Stored by the API)]
-  P --> L[Live on the dashboard]
-  S -.->|offline| SD[(microSD)] -.->|back online| D
-```
+![Every 5 s the ESP32 reads sensors, acts on AUTO mode, and publishes readings](docs/diagrams/how-it-works.svg)
 
 ## Quick start (local)
 
@@ -77,17 +60,7 @@ On first boot, connect to the `setupBSF` Wi-Fi hotspot and pick your network.
 
 ## Add your device
 
-```mermaid
-sequenceDiagram
-  participant You
-  participant App
-  participant ESP32
-  You->>App: Devices, then Add (MAC + name)
-  App-->>You: API key (shown once)
-  You->>ESP32: Paste into DEVICE_API_KEY, flash
-  ESP32->>App: Heartbeat, device shows Online
-  You->>App: Share join code with teammates
-```
+![Adding a device in five steps](docs/diagrams/add-device.svg)
 
 ### How to get ESP32 MAC address
 
@@ -105,14 +78,7 @@ cd firmware && pio run       # compile check
 
 ## CI
 
-```mermaid
-flowchart LR
-  T[push tag v*] --> S[Security<br/>secrets, audit, workflow lint]
-  T --> K[Checks<br/>typecheck, lint, tests]
-  S --> A[Build APK]
-  K --> A
-  A --> G[Sign] --> R[GitHub Release<br/>APK + notes]
-```
+![Tag push runs Security and Checks, then builds, signs and releases the APK](docs/diagrams/ci.svg)
 
 | Workflow | Runs on | Does |
 |---|---|---|
