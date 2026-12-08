@@ -28,6 +28,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     'expo-notifications',
     'expo-dev-client',
     '@clerk/expo',
+    ['expo-build-properties', { android: { usesCleartextTraffic: true } }],
     [
       'expo-splash-screen',
       {
