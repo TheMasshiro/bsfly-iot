@@ -10,6 +10,7 @@ export * from "./Page";
 export * from "./Segmented";
 export * from "./Sheet";
 export * from "./Skeleton";
+export * from "./Slider";
 export * from "./StatusPill";
 export * from "./SwitchRow";
 export * from "./Text";
