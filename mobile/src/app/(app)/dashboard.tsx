@@ -186,7 +186,7 @@ export default function Dashboard() {
   );
 
   const rack = (
-    <View style={styles.main}>
+    <View style={two ? styles.main : undefined}>
       <RackSection
         readings={readings}
         controls={states}
