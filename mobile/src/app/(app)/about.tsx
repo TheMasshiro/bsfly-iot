@@ -1,7 +1,7 @@
 import { Linking, Pressable, StyleSheet, View, useWindowDimensions, type PressableStateCallbackType } from "react-native";
 import Constants from "expo-constants";
 import { useTheme } from "@/theme";
-import { Card, Icon, Page, Text, focusRing, type IconName, type WebPressState } from "@/components/ui";
+import { Card, Icon, Page, Text, TextLink, focusRing, type IconName, type WebPressState } from "@/components/ui";
 import { useKeyboardFocusMode } from "@/platform/focusVisible";
 
 const APP_VERSION = Constants.expoConfig?.version ?? "1.0.0";
@@ -20,15 +20,6 @@ const links: { href: string; icon: IconName; title: string; detail: string }[] =
   { href: "https://github.com/TheMasshiro/bsfly-iot", icon: "logo-github", title: "Source code", detail: "View on GitHub" },
   { href: "https://github.com/TheMasshiro/bsfly-iot/blob/main/LICENSE", icon: "ribbon-outline", title: "MIT License", detail: "Open source software" },
 ];
-
-function InlineLink({ href, label }: { href: string; label: string }) {
-  const { c } = useTheme();
-  return (
-    <Text accessibilityRole="link" onPress={() => void Linking.openURL(href)} style={[styles.inlineLink, { color: c.accent }]}>
-      {label}
-    </Text>
-  );
-}
 
 function LinkRow({ href, icon, title, detail }: (typeof links)[number]) {
   const { c } = useTheme();
@@ -88,8 +79,8 @@ export default function About() {
               </View>
               <Text style={styles.person}>John Christian Vicente</Text>
               <View style={styles.contact}>
-                <InlineLink href="mailto:johnc.vicente1@gmail.com" label="johnc.vicente1@gmail.com" />
-                <InlineLink href="https://github.com/TheMasshiro" label="@TheMasshiro" />
+                <TextLink href="mailto:johnc.vicente1@gmail.com" label="johnc.vicente1@gmail.com" />
+                <TextLink href="https://github.com/TheMasshiro" label="@TheMasshiro" />
               </View>
             </View>
             <View style={styles.block}>
@@ -156,8 +147,7 @@ const styles = StyleSheet.create({
   label: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 6 },
   labelText: { fontFamily: "Archivo-700" },
   person: { fontFamily: "Archivo-800", fontSize: 20, lineHeight: 24 },
-  contact: { flexDirection: "row", flexWrap: "wrap", columnGap: 16, rowGap: 4, marginTop: 6 },
-  inlineLink: { paddingVertical: 6, fontFamily: "Archivo-600", fontSize: 13, textDecorationLine: "underline" },
+  contact: { flexDirection: "row", flexWrap: "wrap", columnGap: 16, marginTop: 2 },
   list: { borderTopWidth: 1 },
   listItem: { paddingVertical: 7, borderBottomWidth: 1 },
   stackRow: { gap: 2, paddingVertical: 9, borderBottomWidth: 1 },

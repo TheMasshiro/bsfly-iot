@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
-import { Linking, Pressable, StyleSheet, View, useWindowDimensions, type PressableStateCallbackType } from "react-native";
+import { Pressable, StyleSheet, View, useWindowDimensions, type PressableStateCallbackType } from "react-native";
 import { useTheme } from "@/theme";
-import { Button, Card, Confirm, Dialog, EmptyState, KeyValue, Page, Skeleton, StatusPill, Text, TextField, focusRing, useToast, type WebPressState } from "@/components/ui";
+import { Button, Card, Confirm, Dialog, EmptyState, KeyValue, Page, Skeleton, StatusPill, Text, TextField, TextLink, focusRing, useToast, type WebPressState } from "@/components/ui";
 import { useAuth } from "@/auth";
 import { useDevice } from "@/context/DeviceContext";
 import { useKeyboardFocusMode } from "@/platform/focusVisible";
@@ -260,19 +260,17 @@ export default function Devices() {
   return (
     <Page title="Devices" subtitle="Add controllers, join a device, and manage who can use it." onRefresh={() => Promise.all([fetchDevices(), refreshDevices()])}>
       <View style={[styles.forms, wide && styles.row28]}>
-        <View style={styles.flex}>
+        <View style={wide ? styles.flex : undefined}>
           <Card title="Add device">
             <View style={styles.stack}>
               <TextField label="Device name" placeholder="My BSF Farm" value={deviceName} onChangeText={onName} error={nameError} />
               <TextField label="MAC address" placeholder="AA:BB:CC:DD:EE:FF" autoCapitalize="characters" autoCorrect={false} value={macAddress} onChangeText={onMac} error={macError} />
               <Button block label="Register device" onPress={register} busy={busy === "register"} disabled={!!macError || !!nameError} />
-              <Text accessibilityRole="link" onPress={() => void Linking.openURL(MAC_HELP)} style={[styles.link, { color: c.accent }]}>
-                How to find the ESP32 MAC address
-              </Text>
+              <TextLink href={MAC_HELP} label="How to find the ESP32 MAC address" />
             </View>
           </Card>
         </View>
-        <View style={styles.flex}>
+        <View style={wide ? styles.flex : undefined}>
           <Card title="Join with code">
             <View style={styles.stack}>
               <Text variant="caption" color="text2">
@@ -309,7 +307,7 @@ export default function Devices() {
           {rows.map((row) => (
             <View key={row[0]._id} style={wide && styles.row28}>
               {row.map((d) => (
-                <View key={d._id} style={styles.flex}>
+                <View key={d._id} style={wide ? styles.flex : undefined}>
                   <DeviceCard device={d} owner={d.ownerId === userId} active={selected?._id === d._id} onPress={() => setSelectedId(d._id)} />
                 </View>
               ))}
@@ -499,7 +497,6 @@ const styles = StyleSheet.create({
   row28: { flexDirection: "row", columnGap: 28 },
   flex: { flex: 1, minWidth: 0 },
   stack: { gap: 14 },
-  link: { alignSelf: "flex-start", paddingVertical: 12, fontFamily: "Archivo-700", fontSize: 13, textDecorationLine: "underline" },
   sectionHead: { flexDirection: "row", alignItems: "baseline", gap: 10, marginTop: 40, paddingBottom: 10, borderBottomWidth: 3 },
   sectionTitle: { fontFamily: "ArchivoCond-800", fontSize: 28, lineHeight: 28 },
   count: { fontFamily: "Archivo-700" },

@@ -235,16 +235,16 @@ export default function Backup() {
           </View>
         )}
         <View style={[styles.actions, pair && styles.actionsPair]}>
-          <View style={styles.action}>
+          <View style={pair ? styles.action : undefined}>
             <Button block kind="outline" icon="search-outline" label="Check SD card" busy={sdBusy && !sdStatus} disabled={sdBusy || offline || noDevice} onPress={() => void checkSd()} />
           </View>
-          <View style={styles.action}>
+          <View style={pair ? styles.action : undefined}>
             <Button block icon="sync-outline" label="Sync to cloud" disabled={sdOff} onPress={() => void syncSd()} />
           </View>
-          <View style={styles.action}>
+          <View style={pair ? styles.action : undefined}>
             <Button block kind="outline" icon="cloud-download-outline" label="Download JSON" disabled={sdOff} onPress={() => void downloadSd()} />
           </View>
-          <View style={styles.action}>
+          <View style={pair ? styles.action : undefined}>
             <Button block kind="outline" icon="trash-outline" label="Clear SD data" disabled={sdOff} onPress={() => (adminCreds ? void clearSd(adminCreds) : setAskLogin(true))} />
           </View>
         </View>
@@ -286,20 +286,20 @@ export default function Backup() {
           CSV has every raw reading with its timestamp. PDF reports summarize each day.
         </Text>
         <View style={[styles.actions, pair && styles.actionsPair]}>
-          <View style={styles.action}>
+          <View style={pair ? styles.action : undefined}>
             <Button block icon="download-outline" label="Export CSV" busy={busy === "csv"} disabled={anyBusy || noDevice} onPress={() => void csv()} />
           </View>
-          <View style={styles.action}>
+          <View style={pair ? styles.action : undefined}>
             <Button block kind="outline" icon="document-text-outline" label="PDF report" busy={busy === "pdf"} disabled={anyBusy || noDevice} onPress={() => void pdf(false)} />
           </View>
         </View>
         <View style={[styles.more, { borderTopColor: c.border }]}>
           <Text style={styles.moreLabel}>More reports</Text>
           <View style={[styles.actions, pair && styles.actionsPair]}>
-            <View style={styles.action}>
+            <View style={pair ? styles.action : undefined}>
               <Button block kind="outline" icon="document-outline" label="Raw PDF" busy={busy === "raw"} disabled={anyBusy || noDevice} onPress={() => void pdf(true)} />
             </View>
-            <View style={styles.action}>
+            <View style={pair ? styles.action : undefined}>
               <Button block kind="outline" icon="hardware-chip-outline" label="Actuator PDF" busy={busy === "actuators"} disabled={anyBusy || noDevice} onPress={() => void actuators()} />
             </View>
           </View>

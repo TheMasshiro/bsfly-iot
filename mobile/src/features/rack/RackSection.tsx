@@ -143,7 +143,7 @@ function LightRow({ light }: { light: RackSectionProps["light"] }) {
     >
       {(s: PressableStateCallbackType) => (
         <>
-          <Svg height={4} style={styles.beam}>
+          <Svg width="100%" height={4} style={styles.beam}>
             <Line x1="0" y1={light.on ? 2 : 1.5} x2="100%" y2={light.on ? 2 : 1.5} stroke={light.on ? c.text : c.text3} strokeWidth={light.on ? 4 : 3} strokeDasharray={light.on ? undefined : "9 6"} />
           </Svg>
           <Text style={[styles.lightWhat, (s as WebPressState).hovered && styles.underline]}>{what}</Text>

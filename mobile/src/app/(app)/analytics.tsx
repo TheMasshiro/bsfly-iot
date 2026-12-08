@@ -233,7 +233,7 @@ export default function Analytics() {
             </View>
           ))}
         </View>
-        <View style={styles.chart}>
+        <View style={two ? styles.chart : undefined}>
           {active && <Graph key={`${stage}-${active.sensor}`} sensorType={active.sensor} upperLimit={active.max} lowerLimit={active.min} warningLimit={active.warn} unit={active.unit} />}
         </View>
       </View>

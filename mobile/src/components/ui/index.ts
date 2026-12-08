@@ -15,5 +15,6 @@ export * from "./StatusPill";
 export * from "./SwitchRow";
 export * from "./Text";
 export * from "./TextField";
+export * from "./TextLink";
 export * from "./Toast";
 export * from "./focusRing";
