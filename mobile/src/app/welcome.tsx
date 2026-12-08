@@ -9,6 +9,14 @@ import { Terms } from "@/components/Terms";
 import { BrandMark } from "@/components/shell/BrandMark";
 import { useAuth } from "@/auth";
 import { SignInAction } from "@/auth/SignInAction";
+import { RackSection } from "@/features/rack/RackSection";
+
+const now = Date.now();
+const sample = {
+  "Drawer 1": { temperature: 29.4, humidity: 64.2, leftSubstrate: 68, centerSubstrate: 64, rightSubstrate: 71, ammonia: 27.4, updatedAt: now },
+  "Drawer 2": { temperature: 29.8, humidity: 66.1, leftSubstrate: null, centerSubstrate: null, rightSubstrate: null, ammonia: null, updatedAt: now },
+};
+const sampleControls = { "Drawer 1": { Fan: true }, "Drawer 2": { Humidifier: true } };
 
 const features = [
   { title: "Both drawers at a glance", detail: "Temperature, humidity, substrate moisture and ammonia, drawn where each sensor sits." },
@@ -67,9 +75,24 @@ export default function Welcome() {
             <SignInAction disabled={!agreed} />
           </View>
         </View>
+        <View accessibilityLabel="Example rack drawing" style={[styles.preview, wide && styles.previewWide]}>
+          <Text style={[styles.previewNote, { borderColor: c.borderStrong, color: c.text2 }]}>Example · sample values, not your farm</Text>
+          <View style={styles.previewFrame} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+            <RackSection
+              readings={sample}
+              controls={sampleControls}
+              canControl={false}
+              lockReason={null}
+              busy={null}
+              stale={false}
+              light={{ on: true, label: "6 h 20 min left", onOpen: () => undefined }}
+              onToggle={() => undefined}
+            />
+          </View>
+        </View>
       </View>
       <Text variant="caption" color="text2" style={[styles.footer, { borderTopColor: c.border }]}>
-        Â© {new Date().getFullYear()} Black Soldier Fly IoT
+        © {new Date().getFullYear()} Black Soldier Fly IoT
       </Text>
       <Terms open={showTerms} onClose={() => setShowTerms(false)} />
     </ScrollView>
@@ -82,6 +105,10 @@ const styles = StyleSheet.create({
   gridWide: { flexDirection: "row", columnGap: 64 },
   col: { gap: 32 },
   colLeft: { flex: 1 },
+  preview: { gap: 10, minWidth: 0 },
+  previewWide: { flex: 1.1, alignSelf: "flex-start" },
+  previewNote: { alignSelf: "flex-start", paddingVertical: 3, paddingHorizontal: 8, borderWidth: 1, borderStyle: "dashed", fontFamily: "Archivo-700", fontSize: 12, lineHeight: 16 },
+  previewFrame: { pointerEvents: "none", userSelect: "none" },
   brand: { flexDirection: "row", alignItems: "center", gap: 12, paddingBottom: 16, borderBottomWidth: 3 },
   brandName: { fontFamily: "ArchivoXCond-850", fontSize: 28, lineHeight: 30, letterSpacing: 0.56 },
   h1: { marginTop: 22, fontFamily: "ArchivoXCond-850" },
