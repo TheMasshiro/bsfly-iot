@@ -12,6 +12,8 @@
   },
   "dependencies": {
     "@clerk/express": "^1.7.69",
+    "@neon/config": "^1.14.18",
+    "@neon/env": "^2.1.21",
     "cors": "^2.8.5",
     "dotenv": "^17.2.3",
     "drizzle-orm": "^0.45.4",
