@@ -1,6 +1,7 @@
 export * from "./Banner";
 export * from "./Button";
 export * from "./Card";
+export * from "./Dialog";
 export * from "./EmptyState";
 export * from "./Icon";
 export * from "./KeyValue";
@@ -12,5 +13,6 @@ export * from "./Skeleton";
 export * from "./StatusPill";
 export * from "./SwitchRow";
 export * from "./Text";
+export * from "./TextField";
 export * from "./Toast";
 export * from "./focusRing";
