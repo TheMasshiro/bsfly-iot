@@ -11,6 +11,7 @@ config.resolver.extraNodeModules = {
 if (process.env.EXPO_PUBLIC_DEMO === '1') {
   const demoModules = {
     '@clerk/expo': path.join(__dirname, 'src/demo/clerk.tsx'),
+    '@clerk/expo/experimental': path.join(__dirname, 'src/demo/clerk.tsx'),
     mqtt: path.join(__dirname, 'src/demo/mqtt.ts'),
   };
   const upstream = config.resolver.resolveRequest;

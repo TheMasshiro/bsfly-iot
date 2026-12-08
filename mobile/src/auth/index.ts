@@ -7,8 +7,10 @@ export {
   useAuth,
   useClerk,
   useSignIn,
+  useSignUp,
   useUser,
 } from "@clerk/expo";
+export { useSSO } from "@clerk/expo/experimental";
 
 export const SignedIn = ({ children }: { children: ReactNode }) =>
   createElement(Show, { when: "signed-in" }, children);

@@ -54,15 +54,88 @@ export const useAuth = () => {
   return { getToken, isLoaded: true, isSignedIn: signedIn, userId: signedIn ? user.id : null, signOut: async () => signOut() };
 };
 
-export const useClerk = () => ({ loaded: true, signOut: async () => signOut() });
+export const DEMO_CODE = "424242";
 
-export const useSignIn = () => ({
-  isLoaded: true,
-  signIn: {
-    create: async () => {
-      signIn();
-      return { status: "complete", createdSessionId: "demo-session" };
+type Result = { error: unknown };
+const ok: Result = { error: null };
+const fail = (code: string, paramName?: string): Result => ({ error: { errors: [{ code, message: code, meta: paramName ? { paramName } : undefined }] } });
+
+const demoSignInResource = {
+  status: "needs_identifier",
+  identifier: null as string | null,
+  async password({ emailAddress, password }: { emailAddress: string; password: string }) {
+    if (password === "wrong-password") return fail("form_password_incorrect", "password");
+    demoSignInResource.identifier = emailAddress;
+    demoSignInResource.status = emailAddress.startsWith("new-device") ? "needs_client_trust" : "complete";
+    return ok;
+  },
+  async create({ identifier }: { identifier: string }) {
+    if (identifier.startsWith("nobody")) return fail("form_identifier_not_found", "identifier");
+    demoSignInResource.identifier = identifier;
+    demoSignInResource.status = "needs_first_factor";
+    return ok;
+  },
+  mfa: {
+    sendEmailCode: async () => ok,
+    async verifyEmailCode({ code }: { code: string }) {
+      if (code !== DEMO_CODE) return fail("form_code_incorrect", "code");
+      demoSignInResource.status = "complete";
+      return ok;
     },
   },
-  setActive: async () => undefined,
+  resetPasswordEmailCode: {
+    sendCode: async () => ok,
+    async verifyCode({ code }: { code: string }) {
+      if (code !== DEMO_CODE) return fail("form_code_incorrect", "code");
+      demoSignInResource.status = "needs_new_password";
+      return ok;
+    },
+    async submitPassword() {
+      demoSignInResource.status = "complete";
+      return ok;
+    },
+  },
+  sso: async () => ok,
+  async finalize() {
+    signIn();
+    return ok;
+  },
+  async reset() {
+    demoSignInResource.status = "needs_identifier";
+    return ok;
+  },
+};
+
+const demoSignUpResource = {
+  status: "missing_requirements",
+  async password({ emailAddress }: { emailAddress: string }) {
+    if (emailAddress.startsWith("taken")) return fail("form_identifier_exists", "email_address");
+    demoSignUpResource.status = "missing_requirements";
+    return ok;
+  },
+  verifications: {
+    sendEmailCode: async () => ok,
+    async verifyEmailCode({ code }: { code: string }) {
+      if (code !== DEMO_CODE) return fail("form_code_incorrect", "code");
+      demoSignUpResource.status = "complete";
+      return ok;
+    },
+  },
+  async finalize() {
+    signIn();
+    return ok;
+  },
+};
+
+export const useClerk = () => ({ loaded: true, signOut: async () => signOut(), handleRedirectCallback: async () => signIn() });
+
+export const useSignIn = () => ({ signIn: demoSignInResource, errors: { fields: {}, raw: null, global: null }, fetchStatus: "idle" });
+
+export const useSignUp = () => ({ signUp: demoSignUpResource, errors: { fields: {}, raw: null, global: null }, fetchStatus: "idle" });
+
+export const useSSO = () => ({
+  startSSOFlow: async () => {
+    signIn();
+    return { createdSessionId: "demo-session", authSessionResult: null };
+  },
 });
