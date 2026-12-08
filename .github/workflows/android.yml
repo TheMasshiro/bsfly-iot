@@ -1,0 +1,188 @@
+name: Android APK
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      notes:
+        description: What changed in this build, shown at the top of the release
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  security:
+    name: Security
+    uses: ./.github/workflows/security.yml
+
+  checks:
+    name: Checks
+    uses: ./.github/workflows/ci.yml
+
+  apk:
+    name: Build and release APK
+    needs: [security, checks]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    timeout-minutes: 75
+    defaults:
+      run:
+        working-directory: mobile
+    env:
+      EXPO_PUBLIC_BACKEND_URL: ${{ vars.EXPO_PUBLIC_BACKEND_URL }}
+      EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY: ${{ vars.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY }}
+      EXPO_PUBLIC_MQTT_BROKER_URL: ${{ vars.EXPO_PUBLIC_MQTT_BROKER_URL }}
+      EXPO_PUBLIC_MQTT_USERNAME: ${{ vars.EXPO_PUBLIC_MQTT_USERNAME }}
+      EXPO_PUBLIC_MQTT_PASSWORD: ${{ secrets.EXPO_PUBLIC_MQTT_PASSWORD }}
+      APP_BUILD: ${{ github.run_number }}
+      ABIS: arm64-v8a,armeabi-v7a
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Pick version and tag
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+            version="${GITHUB_REF_NAME#v}"
+            tag="$GITHUB_REF_NAME"
+            prerelease=false
+          else
+            version="$(node -p "require('./package.json').version")-build.$GITHUB_RUN_NUMBER"
+            tag="build-$GITHUB_RUN_NUMBER"
+            prerelease=true
+          fi
+          {
+            echo "APP_VERSION=$version"
+            echo "RELEASE_TAG=$tag"
+            echo "PRERELEASE=$prerelease"
+          } >> "$GITHUB_ENV"
+
+      - name: Check build variables
+        run: |
+          missing=()
+          for name in EXPO_PUBLIC_BACKEND_URL EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY EXPO_PUBLIC_MQTT_BROKER_URL; do
+            [[ -n "${!name}" ]] || missing+=("$name")
+          done
+          if (( ${#missing[@]} )); then
+            echo "::error::Set these repository variables first: ${missing[*]}"
+            exit 1
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - run: npm ci
+
+      - name: Generate the Android project
+        run: npx expo prebuild --platform android --no-install --clean
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build release APK
+        working-directory: mobile/android
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures="$ABIS"
+
+      - name: Sign APK
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          built=android/app/build/outputs/apk/release/app-release.apk
+          apk="$RUNNER_TEMP/bsfly-iot-$APP_VERSION.apk"
+          if [[ -n "$ANDROID_KEYSTORE_BASE64" ]]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            "$tools/apksigner" sign \
+              --ks "$RUNNER_TEMP/release.jks" \
+              --ks-pass env:ANDROID_KEYSTORE_PASSWORD \
+              --ks-key-alias "$ANDROID_KEY_ALIAS" \
+              --key-pass env:ANDROID_KEY_PASSWORD \
+              --out "$apk" "$built"
+            rm "$RUNNER_TEMP/release.jks"
+            signer="release keystore"
+          else
+            cp "$built" "$apk"
+            signer="debug keystore (testing only)"
+          fi
+          cert="$("$tools/apksigner" verify --print-certs "$apk" | grep -m1 'SHA-256' | awk '{print $NF}')"
+          {
+            echo "APK=$apk"
+            echo "SIGNER=$signer"
+            echo "CERT_SHA256=$cert"
+            echo "APK_SHA256=$(sha256sum "$apk" | cut -d' ' -f1)"
+            echo "APK_SIZE=$(du -h "$apk" | cut -f1)"
+          } >> "$GITHUB_ENV"
+
+      - name: Write release notes
+        env:
+          NOTES: ${{ inputs.notes }}
+        run: |
+          file="$RUNNER_TEMP/notes.md"
+          {
+            echo "## BSFLY IoT $APP_VERSION"
+            echo
+            echo "Android app for watching and controlling the black soldier fly larvae drawers: live readings for both drawers, alerts when a reading leaves its range, Automatic and Manual control of the fans, heater, humidifier, pump and grow light, trends, data export and device sharing."
+            echo
+            if [[ -n "$NOTES" ]]; then
+              echo "### What's new"
+              echo
+              echo "$NOTES"
+              echo
+            fi
+            echo "### Install"
+            echo
+            echo "1. On your phone, download \`bsfly-iot-$APP_VERSION.apk\` from the assets below."
+            echo "2. Open it. If Android asks, allow installs from your browser or file manager."
+            echo "3. Open BSFLY IoT, agree to the terms and sign in."
+            echo
+            echo "To update, install the new APK over the old one. If Android says the app conflicts with an existing one, the old app was signed with a different key: uninstall it first."
+            echo
+            echo "### Build"
+            echo
+            echo "| | |"
+            echo "|---|---|"
+            echo "| Version | $APP_VERSION (build $APP_BUILD) |"
+            echo "| Commit | $GITHUB_SHA |"
+            echo "| CPU | $ABIS |"
+            echo "| Size | $APK_SIZE |"
+            echo "| Signed with | $SIGNER |"
+            echo "| Certificate SHA-256 | \`$CERT_SHA256\` |"
+            echo "| APK SHA-256 | \`$APK_SHA256\` |"
+          } > "$file"
+          echo "NOTES_FILE=$file" >> "$GITHUB_ENV"
+          cat "$file" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bsfly-iot-${{ env.APP_VERSION }}
+          path: ${{ env.APK }}
+          if-no-files-found: error
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.RELEASE_TAG }}
+          target_commitish: ${{ github.sha }}
+          name: BSFLY IoT ${{ env.APP_VERSION }}
+          body_path: ${{ env.NOTES_FILE }}
+          generate_release_notes: true
+          prerelease: ${{ env.PRERELEASE }}
+          files: ${{ env.APK }}
