@@ -21,7 +21,6 @@ IoT environmental control for Black Soldier Fly larvae farming. An ESP32 reads t
 | [`server/`](server/README.md) | REST API, MQTT bridge, reports | Node 20+, Express 5, Drizzle, Postgres |
 | [`firmware/`](firmware/README.md) | Sensors, relays, LCDs, SD buffer, OTA | ESP32, PlatformIO, `lib/bsfly` |
 | [`docs/`](docs) | Architecture, database, deployment, Android releases | SVG diagrams in `docs/diagrams/` |
-| `app/` | The old Ionic client, kept until `mobile/` replaces it | Ionic 8, React 19, Capacitor |
 
 ## How it works
 

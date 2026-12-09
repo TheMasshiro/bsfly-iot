@@ -1,6 +1,6 @@
 # BSFLY IoT app
 
-Expo SDK 58 app for Android and web. It replaces the old Ionic client in `app/` with the same design.
+Expo SDK 58 app for Android and web.
 
 | | |
 |---|---|

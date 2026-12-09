@@ -35,7 +35,6 @@ The API counts a device as online if its last heartbeat or MQTT message arrived 
 ```
 firmware/   ESP32 PlatformIO project (lib/bsfly = reusable library)
 mobile/     Expo + React Native client for Android and web
-app/        old Ionic + Capacitor client, replaced by mobile/
 server/     Express API, Drizzle schema, migrations
 docs/       you are here
 .github/    CI, security scans, Android release builds
