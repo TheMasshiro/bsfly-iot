@@ -3,9 +3,6 @@
 #include "ServerApi.h"
 #include "Storage.h"
 
-static TaskHandle_t sdUploadTaskHandle = nullptr;
-static TaskHandle_t sdCountTaskHandle = nullptr;
-
 void startTasks()
 {
   xTaskCreatePinnedToCore(heartbeatTask, "HeartbeatTask", 8192, nullptr, 6, &heartbeatTaskHandle, 0);

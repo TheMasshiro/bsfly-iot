@@ -19,14 +19,35 @@ test("returning to the foreground resumes live data once", async () => {
   expect(resume).toHaveBeenCalledTimes(1);
 });
 
-test("refreshes devices every 5 seconds", async () => {
+test("refreshes devices every 60 seconds", async () => {
   jest.useFakeTimers();
   jest.spyOn(actuatorService, "connect").mockImplementation(() => undefined);
   await render(<LiveSync />);
   mockRefreshDevices.mockClear();
   await act(async () => {
-    jest.advanceTimersByTime(10000);
+    jest.advanceTimersByTime(120000);
   });
   expect(mockRefreshDevices).toHaveBeenCalledTimes(2);
+  jest.useRealTimers();
+});
+
+test("refreshes devices once a device goes quiet for 20 seconds", async () => {
+  jest.useFakeTimers();
+  jest.spyOn(actuatorService, "connect").mockImplementation(() => undefined);
+  let activity: ((d: { deviceId: string; lastSeen: string }) => void) | undefined;
+  jest.spyOn(actuatorService, "onDeviceActivity").mockImplementation((cb) => {
+    activity = cb;
+  });
+  await render(<LiveSync />);
+  mockRefreshDevices.mockClear();
+  await act(async () => {
+    activity?.({ deviceId: "d1", lastSeen: "" });
+    jest.advanceTimersByTime(19000);
+  });
+  expect(mockRefreshDevices).not.toHaveBeenCalled();
+  await act(async () => {
+    jest.advanceTimersByTime(1000);
+  });
+  expect(mockRefreshDevices).toHaveBeenCalledTimes(1);
   jest.useRealTimers();
 });

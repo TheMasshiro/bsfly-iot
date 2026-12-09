@@ -90,8 +90,8 @@ void storeSensorToSD(const char *drawerName, float temperature, float humidity,
 
   char line[1024];
   size_t n = serializeJson(doc, line, sizeof(line));
-  if (n > 0)
-    file.println(line);
+  if (n > 0 && file.println(line) > 0 && gSdStoredCountCached >= 0)
+    gSdStoredCountCached++;
 
   file.close();
 }
@@ -320,13 +320,10 @@ void sdUploadTask(void *pvParameters)
 
   for (;;)
   {
-    if (sdUploadKick)
-    {
-      sdUploadKick = false;
-      uploadStoredData();
-    }
-
-    vTaskDelay(pdMS_TO_TICKS(200));
+    ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
+    uploadStoredData();
+    if (sdCountTaskHandle)
+      xTaskNotifyGive(sdCountTaskHandle);
   }
 }
 
@@ -334,20 +331,9 @@ void sdCountTask(void *pvParameters)
 {
   (void)pvParameters;
 
-  // Initial fill
-  if (sdAvailable)
-    gSdStoredCountCached = getStoredDataCount();
-  else
-    gSdStoredCountCached = 0;
-
   for (;;)
   {
-    // Update every 10s; keep off the async web task
-    if (sdAvailable)
-      gSdStoredCountCached = getStoredDataCount();
-    else
-      gSdStoredCountCached = 0;
-
-    vTaskDelay(pdMS_TO_TICKS(10000));
+    gSdStoredCountCached = sdAvailable ? getStoredDataCount() : 0;
+    ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
   }
 }

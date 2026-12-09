@@ -13,8 +13,18 @@ export function LiveSync() {
       started = true;
       actuatorService.connect();
     }
-    const id = setInterval(() => void refreshDevices(), 5000);
-    return () => clearInterval(id);
+    const silence = new Map<string, ReturnType<typeof setTimeout>>();
+    const onActivity = ({ deviceId }: { deviceId: string }) => {
+      clearTimeout(silence.get(deviceId));
+      silence.set(deviceId, setTimeout(() => void refreshDevices(), 20000));
+    };
+    actuatorService.onDeviceActivity(onActivity);
+    const id = setInterval(() => void refreshDevices(), 60000);
+    return () => {
+      clearInterval(id);
+      silence.forEach(clearTimeout);
+      actuatorService.offDeviceActivity(onActivity);
+    };
   }, [refreshDevices]);
 
   useEffect(() => {

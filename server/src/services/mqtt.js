@@ -26,7 +26,7 @@ export function publishMqtt(topic, payload, options = {}) {
 
 async function deviceFor(mac) {
   const device = await findDevice(mac);
-  if (device) await touchDevice(device.id);
+  if (device && Date.now() - new Date(device.lastSeen ?? 0).getTime() > 5000) await touchDevice(device.id);
   return device;
 }
 

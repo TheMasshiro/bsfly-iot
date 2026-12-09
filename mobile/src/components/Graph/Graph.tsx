@@ -7,6 +7,7 @@ import { useDevice } from "@/context/DeviceContext";
 import { useLifeCycle } from "@/context/LifeCycleContext";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import { offlineService } from "@/services/offline/OfflineService";
+import { actuatorService } from "@/services/socket/socket";
 import { api, withToken } from "@/utils/api";
 import type { Status } from "@/lib/status";
 import { LineChart } from "./LineChart";
@@ -45,6 +46,14 @@ const isSubstrate = (sensorType: string) => ["moisture", "leftsubstrate", "cente
 export const formatGraphValue = (sensorType: string, value: number) => (isSubstrate(sensorType) ? Math.round(value).toString() : value.toFixed(1));
 const hourLabel = (d: Date) => d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
 const stamp = () => Date.now();
+const roundFor = (sensorType: string, v: number) => (isSubstrate(sensorType) ? Math.round(v) : Math.round(v * 100) / 100);
+const withCurrent = (points: ChartPoint[], value: number) => {
+  const hour = new Date(stamp());
+  hour.setMinutes(0, 0, 0);
+  const label = hourLabel(hour);
+  const at = points.findIndex((p) => p.time === label);
+  return at >= 0 ? points.map((p, i) => (i === at ? { ...p, value } : p)) : [...points, { time: label, value }];
+};
 
 export function Graph({ sensorType, upperLimit, lowerLimit, warningLimit, unit }: GraphProps) {
   const { c } = useTheme();
@@ -77,7 +86,7 @@ export function Graph({ sensorType, upperLimit, lowerLimit, warningLimit, unit }
       setLoading(false);
       return;
     }
-    const round = (v: number) => (isSubstrate(sensorType) ? Math.round(v) : Math.round(v * 100) / 100);
+    const round = (v: number) => roundFor(sensorType, v);
     try {
       const token = await getToken();
       const { data } = await api.get(`/api/sensors/device/${deviceId}/hourly?drawer=${encodeURIComponent(stage)}`, withToken(token));
@@ -86,16 +95,9 @@ export function Graph({ sensorType, upperLimit, lowerLimit, warningLimit, unit }
         .map((h: Record<string, number | string>) => ({ time: hourLabel(new Date(h.hour)), value: round(h[sensorKey] as number) }));
       const { data: current } = await api.get(`/api/sensors/device/${deviceId}?drawer=${encodeURIComponent(stage)}`, withToken(token));
       const raw = current?.[sensorKey];
-      if (typeof raw === "number") {
-        const hour = new Date(stamp());
-        hour.setMinutes(0, 0, 0);
-        const label = hourLabel(hour);
-        const at = points.findIndex((p) => p.time === label);
-        if (at >= 0) points[at] = { ...points[at], value: round(raw) };
-        else points.push({ time: label, value: round(raw) });
-      }
-      setChartData(points);
-      offlineService.set(cacheKey, points);
+      const next = typeof raw === "number" ? withCurrent(points, round(raw)) : points;
+      setChartData(next);
+      offlineService.set(cacheKey, next);
     } catch {
       setChartData(cached());
       const now = stamp();
@@ -113,12 +115,23 @@ export function Graph({ sensorType, upperLimit, lowerLimit, warningLimit, unit }
     const first = setTimeout(() => void fetchData(), 0);
     const tick = setInterval(() => {
       if (online && !deviceOffline) void fetchData();
-    }, 5000);
+    }, 60000);
     return () => {
       clearTimeout(first);
       clearInterval(tick);
     };
   }, [deviceId, online, deviceOffline, fetchData]);
+
+  useEffect(() => {
+    if (!deviceId) return;
+    const onSensor = (data: Record<string, unknown>) => {
+      const raw = data?.[sensorKey];
+      if (typeof raw !== "number" || typeof data?.drawerName !== "string" || !data.drawerName.trim().startsWith(stage)) return;
+      setChartData((prev) => withCurrent(prev, roundFor(sensorType, raw)));
+    };
+    actuatorService.onSensor(deviceId, onSensor);
+    return () => actuatorService.offSensor(deviceId, onSensor);
+  }, [deviceId, stage, sensorKey, sensorType]);
 
   const reading = useMemo(() => {
     const latest = chartData.length > 0 ? chartData[chartData.length - 1].value : 0;

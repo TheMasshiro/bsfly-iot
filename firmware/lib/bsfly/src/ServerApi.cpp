@@ -135,7 +135,10 @@ void heartbeatTask(void *pvParameters)
   for (;;)
   {
     // Wait until next interval OR until someone kicks us (notify)
-    ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(HEARTBEAT_INTERVAL));
+    bool kicked = ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(HEARTBEAT_INTERVAL)) > 0;
+
+    if (!kicked && lastMqttConnected)
+      continue;
 
     unsigned long now = millis();
     if (now - lastActuatorCommandTime < HEARTBEAT_COOLDOWN_AFTER_ACTUATOR_MS)

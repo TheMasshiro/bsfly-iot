@@ -213,6 +213,7 @@ void handleClearSdData(AsyncWebServerRequest *request)
   {
     SD.remove(SD_DATA_FILE);
   }
+  gSdStoredCountCached = 0;
 
   request->send(200, "application/json", "{\"message\":\"Data cleared\",\"success\":true}");
 }
@@ -231,7 +232,7 @@ void handleSyncSdData(AsyncWebServerRequest *request)
     return;
   }
 
-  sdUploadKick = true;
+  xTaskNotifyGive(sdUploadTaskHandle);
 
   int cached = (int)gSdStoredCountCached;
   JsonDocument doc;

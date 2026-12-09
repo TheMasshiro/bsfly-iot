@@ -34,9 +34,9 @@
  * -----------------------------------
  *  - loop(): connectivity supervision, MQTT loop/drain, light timer expiry, health logging.
  *  - sensorTask(): periodic sensor collection and local control decisions.
- *  - heartbeatTask(): periodic HTTPS heartbeat, with cooldown after actuator activity.
- *  - sdUploadTask(): uploads buffered SD readings when kicked.
- *  - sdCountTask(): periodically counts buffered SD readings for the web UI.
+ *  - heartbeatTask(): HTTPS heartbeat every 10 s only while MQTT is down (MQTT traffic keeps lastSeen fresh), plus on WiFi reconnect.
+ *  - sdUploadTask(): sleeps until notified, then uploads buffered SD readings.
+ *  - sdCountTask(): recounts buffered SD readings at boot and after an upload; appends bump the count.
  *
  * Robustness / Degraded Operation
  * -------------------------------
@@ -235,5 +235,5 @@ void loop()
 
   checkLightTimerExpiry();
 
-  yield();
+  delay(10);
 }

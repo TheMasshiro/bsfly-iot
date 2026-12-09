@@ -126,7 +126,8 @@ extern SemaphoreHandle_t gDhtMutex;
 extern TaskHandle_t heartbeatTaskHandle;
 extern TaskHandle_t sensorTaskHandle;
 extern TaskHandle_t mq137CalTaskHandle;
-extern volatile bool sdUploadKick;
+extern TaskHandle_t sdUploadTaskHandle;
+extern TaskHandle_t sdCountTaskHandle;
 extern volatile int gSdStoredCountCached;
 
 extern float mq137Ro;

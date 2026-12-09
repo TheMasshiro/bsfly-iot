@@ -152,7 +152,7 @@ export default function Analytics() {
   useEffect(() => {
     if (!deviceId) return;
     const first = setTimeout(() => void fetchCurrent(stage), 0);
-    const tick = setInterval(() => void fetchCurrent(stage), 5000);
+    const tick = setInterval(() => void fetchCurrent(stage), 60000);
     return () => {
       clearTimeout(first);
       clearInterval(tick);

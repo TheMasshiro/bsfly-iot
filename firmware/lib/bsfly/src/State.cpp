@@ -70,7 +70,8 @@ SemaphoreHandle_t gDhtMutex = nullptr;
 TaskHandle_t heartbeatTaskHandle = nullptr;
 TaskHandle_t sensorTaskHandle = nullptr;
 TaskHandle_t mq137CalTaskHandle = nullptr;
-volatile bool sdUploadKick = false;
+TaskHandle_t sdUploadTaskHandle = nullptr;
+TaskHandle_t sdCountTaskHandle = nullptr;
 volatile int gSdStoredCountCached = -1;
 
 float mq137Ro = 0.0f;
