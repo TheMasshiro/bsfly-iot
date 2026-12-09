@@ -33,26 +33,10 @@ pio device monitor
 
 ## Local web portal
 
-- `/hardware`, `/status`, `/sdcard/data`, `/sdcard/sync`: no login
+- `/hardware`, `/status`, `/calibration/status`, `/sdcard/data`, `/sdcard/sync`: no login
 - `http://<device-ip>/update`: ElegantOTA firmware upload, basic auth with OTA_USERNAME / OTA_PASSWORD
 - `/reboot`, `/sdcard/clear`, `/calibrate/*`: basic auth with DEVICE_ADMIN_USER / DEVICE_ADMIN_PASSWORD
 
 ## Task and data flow
 
-```mermaid
-flowchart LR
-  SENS[sensorTask every 5 s] --> DHT[DHT A-E]
-  SENS --> ADC[ADS1115 substrate and MQ137]
-  DHT --> CTRL[Auto control]
-  ADC --> CTRL
-  CTRL --> MCP[MCP23017 relays]
-  SENS --> ONLINE{Wi-Fi up?}
-  ONLINE -- yes --> MQ[MQTT publish queue]
-  ONLINE -- no --> SD[(microSD buffer)]
-  MQ --> BROKER[MQTT broker]
-  BROKER -- actuators control --> CTRL
-  HB[heartbeatTask every 10 s] -- HTTPS x-api-key --> API[Backend API]
-  UP[sdUploadTask] -- POST api/sensors --> API
-  SD --> UP
-  CNT[sdCountTask every 10 s] --> SD
-```
+![sensorTask reads sensors and drives the relays, publishes over MQTT or buffers to microSD; heartbeat, upload and count tasks talk to the API and the SD card](../docs/diagrams/firmware-tasks.svg)

@@ -1,16 +1,6 @@
 # Deployment (free tiers)
 
-```mermaid
-flowchart LR
-  V[Vercel<br/>mobile/ web build] --> R[Render<br/>server/]
-  P[Android APK<br/>GitHub Releases] --> R
-  R --> N[(Neon<br/>Postgres)]
-  R <--> X[(EMQX Serverless<br/>MQTT)]
-  E[ESP32] <--> X
-  E --> R
-  C[cron-job.org] -.->|"GET /health every 10 min"| R
-  K[Clerk] -.->|webhook| R
-```
+![Vercel and the APK call Render; Render uses Neon and EMQX; the ESP32 uses EMQX and Render; cron-job.org and Clerk call Render](diagrams/deployment.svg)
 
 | Piece | Host | Free tier catch |
 |---|---|---|

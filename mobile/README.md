@@ -85,7 +85,7 @@ Demo mode works in Expo Go. Release APKs are built by CI: see [docs/android.md](
 
 ```
 src/
-  app/          screens (Expo Router): welcome, sign-in, sign-up, (app)/dashboard, light, analytics, data, devices, about
+  app/          screens (Expo Router): welcome, sign-in, sign-up, (app)/dashboard (Rack), light, analytics (Trends), data/backup (Export data), devices, about
   features/     account (auth UI), terms, rack (drawer drawing), backup
   components/   ui kit, shell, motion, Terms sheet
   context/      devices, app lifecycle, notifications

@@ -2,18 +2,7 @@
 
 The APK is built by GitHub Actions from `mobile/` and published on the [Releases](https://github.com/TheMasshiro/bsfly-iot/releases) page with install steps, the build details and a list of what changed.
 
-```mermaid
-flowchart TD
-  T["git tag v1.2.0 && git push --tags"] --> S[Security]
-  T --> C[Checks]
-  S --> B
-  C --> B[expo prebuild + gradle assembleRelease]
-  B --> K{Release keystore secret set?}
-  K -->|yes| R[Sign with release key]
-  K -->|no| D[Keep debug signature]
-  R --> G[GitHub Release]
-  D --> G
-```
+![A v* tag runs Security and Checks, builds the APK, signs it with the release key if set, then publishes a GitHub Release](diagrams/android-release.svg)
 
 ## Cut a release
 
@@ -78,7 +67,7 @@ In the Clerk dashboard under **Native applications**, add Android with package `
 
 ## Security gates
 
-The APK job only starts after both of these pass:
+The APK job only starts after all of these pass:
 
 | Job | Fails when |
 |---|---|

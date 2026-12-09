@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="420" viewBox="0 0 1000 420" role="img" aria-labelledby="title">
+<title id="title">Free-tier deployment: the web build on Vercel and the Android APK from GitHub Releases call the API on Render. Render stores data in Neon Postgres and talks MQTT to EMQX Serverless, which the ESP32 also uses; the ESP32 also calls Render over HTTPS. cron-job.org pings /health every 10 minutes and Clerk sends a webhook to Render.</title>
+<defs>
+<style>
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif}
+.card{fill:#f6f8f9;stroke:#d8dde0}
+.band{fill:#eaeef0}
+.cap{fill:#7a858c;font-size:11px;font-weight:700;letter-spacing:.12em}
+.node{fill:#fff;stroke:#cdd2d4}
+.t{fill:#15191c;font-size:15px;font-weight:650}
+.s{fill:#5f6a72;font-size:12.5px}
+.e{fill:none;stroke:#8f989e;stroke-width:1.6}
+.d{stroke-dasharray:5 4}
+.ah{fill:#8f989e}
+.lb{fill:#f6f8f9}
+.l{fill:#49535a;font-size:12px;font-weight:600}
+.dev{fill:#a47a3a}.cld{fill:#1f5fd1}.app{fill:#2e6b3a}.sto{fill:#5f6a72}
+.devs{stroke:#a47a3a}.clds{stroke:#1f5fd1}.apps{stroke:#2e6b3a}.stos{stroke:#5f6a72}
+.num{fill:#15191c}.numt{fill:#fff;font-size:11px;font-weight:700}
+.life{stroke:#cdd2d4;stroke-width:1.4;stroke-dasharray:3 4}
+@media (prefers-color-scheme: dark){
+.card{fill:#161b21;stroke:#2b3238}
+.band{fill:#1c2228}
+.cap{fill:#7f8a91}
+.node{fill:#1f2429;stroke:#353d44}
+.t{fill:#e8ecee}
+.s{fill:#9aa4ab}
+.e{stroke:#6f7a81}
+.ah{fill:#6f7a81}
+.lb{fill:#161b21}
+.l{fill:#b9c1c6}
+.dev{fill:#d6a95f}.cld{fill:#7aa7ff}.app{fill:#6cbf7b}.sto{fill:#9aa4ab}
+.devs{stroke:#d6a95f}.clds{stroke:#7aa7ff}.apps{stroke:#6cbf7b}.stos{stroke:#9aa4ab}
+.num{fill:#e8ecee}.numt{fill:#15191c}
+.life{stroke:#3a434a}
+}</style>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 1 L10 5 L0 9 z"/></marker>
+</defs>
+<rect class="card" x="0.5" y="0.5" width="999" height="419" rx="14"/>
+<path class="e d" d="M240 82 L450 82 L450 170" marker-end="url(#a)"/>
+<g><rect class="lb" x="265.5" y="71" width="159" height="22" rx="11"/><text class="l" text-anchor="middle" x="345" y="86">GET /health · 10 min</text></g>
+<path class="e" d="M240 200 L400 200" marker-end="url(#a)"/>
+<g><rect class="lb" x="298" y="189" width="44" height="22" rx="11"/><text class="l" text-anchor="middle" x="320" y="204">REST</text></g>
+<path class="e" d="M240 342 L320 342 L320 232 L400 232" marker-end="url(#a)"/>
+<g><rect class="lb" x="298" y="279" width="44" height="22" rx="11"/><text class="l" text-anchor="middle" x="320" y="294">REST</text></g>
+<path class="e" d="M550 170 L550 82 L760 82" marker-end="url(#a)"/>
+<g><rect class="lb" x="636.5" y="71" width="37" height="22" rx="11"/><text class="l" text-anchor="middle" x="655" y="86">SQL</text></g>
+<path class="e" d="M600 206 L760 206" marker-end="url(#a)" marker-start="url(#a)"/>
+<g><rect class="lb" x="658" y="195" width="44" height="22" rx="11"/><text class="l" text-anchor="middle" x="680" y="210">MQTT</text></g>
+<path class="e" d="M860 300 L860 254" marker-end="url(#a)" marker-start="url(#a)"/>
+<g><rect class="lb" x="838" y="266" width="44" height="22" rx="11"/><text class="l" text-anchor="middle" x="860" y="281">MQTT</text></g>
+<path class="e" d="M760 350 L680 350 L680 236 L600 236" marker-end="url(#a)"/>
+<g><rect class="lb" x="654.5" y="289" width="51" height="22" rx="11"/><text class="l" text-anchor="middle" x="680" y="304">HTTPS</text></g>
+<path class="e d" d="M500 300 L500 254" marker-end="url(#a)"/>
+<g><rect class="lb" x="467.5" y="266" width="65" height="22" rx="11"/><text class="l" text-anchor="middle" x="500" y="281">webhook</text></g>
+<g><rect class="node" x="40" y="40" width="200" height="84" rx="10"/><rect class="sto" x="40" y="52" width="4" height="60" rx="2"/><text class="t" x="60" y="78">cron-job.org</text><text class="s" x="60" y="96">keep-alive</text></g>
+<g><rect class="node" x="40" y="158" width="200" height="84" rx="10"/><rect class="app" x="40" y="170" width="4" height="60" rx="2"/><text class="app" x="60" y="184.5" style="font-size:11.5px;font-weight:600;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">mobile/</text><text class="t" x="60" y="204.5">Vercel</text><text class="s" x="60" y="222.5">web build</text></g>
+<g><rect class="node" x="40" y="300" width="200" height="84" rx="10"/><rect class="app" x="40" y="312" width="4" height="60" rx="2"/><text class="app" x="60" y="326.5" style="font-size:11.5px;font-weight:600;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">mobile/</text><text class="t" x="60" y="346.5">Android APK</text><text class="s" x="60" y="364.5">GitHub Releases</text></g>
+<g><rect class="node" x="400" y="170" width="200" height="84" rx="10"/><rect class="cld" x="400" y="182" width="4" height="60" rx="2"/><text class="cld" x="420" y="196.5" style="font-size:11.5px;font-weight:600;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">server/</text><text class="t" x="420" y="216.5">Render</text><text class="s" x="420" y="234.5">web service</text></g>
+<g><rect class="node" x="400" y="300" width="200" height="84" rx="10"/><rect class="cld" x="400" y="312" width="4" height="60" rx="2"/><text class="t" x="420" y="338">Clerk</text><text class="s" x="420" y="356">auth</text></g>
+<g><path class="node" d="M760 54 A100 9 0 0 1 960 54 V110 A100 9 0 0 1 760 110 Z"/>
+<path class="node" style="fill:none" d="M760 54 A100 9 0 0 0 960 54"/>
+<rect class="sto" x="842" y="114" width="36" height="3" rx="1.5"/>
+<text class="t" text-anchor="middle" x="860" y="82.5">Neon</text>
+<text class="s" text-anchor="middle" x="860" y="101.5">Postgres</text></g>
+<g><rect class="node" x="760" y="170" width="200" height="84" rx="10"/><rect class="cld" x="760" y="182" width="4" height="60" rx="2"/><text class="t" x="780" y="208">EMQX Serverless</text><text class="s" x="780" y="226">MQTT broker</text></g>
+<g><rect class="node" x="760" y="300" width="200" height="84" rx="10"/><rect class="dev" x="760" y="312" width="4" height="60" rx="2"/><text class="dev" x="780" y="326.5" style="font-size:11.5px;font-weight:600;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">firmware/</text><text class="t" x="780" y="346.5">ESP32</text><text class="s" x="780" y="364.5">sensors + relays</text></g>
+</svg>

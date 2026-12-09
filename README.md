@@ -20,7 +20,7 @@ IoT environmental control for Black Soldier Fly larvae farming. An ESP32 reads t
 | [`mobile/`](mobile/README.md) | The app: dashboard, controls, light schedule, trends, export, devices | Expo SDK 58, React Native 0.88, Expo Router, Clerk (headless) |
 | [`server/`](server/README.md) | REST API, MQTT bridge, reports | Node 20+, Express 5, Drizzle, Postgres |
 | [`firmware/`](firmware/README.md) | Sensors, relays, LCDs, SD buffer, OTA | ESP32, PlatformIO, `lib/bsfly` |
-| [`docs/`](docs) | Architecture, database, deployment, Android releases | Mermaid diagrams |
+| [`docs/`](docs) | Architecture, database, deployment, Android releases | SVG diagrams in `docs/diagrams/` |
 | `app/` | The old Ionic client, kept until `mobile/` replaces it | Ionic 8, React 19, Capacitor |
 
 ## How it works
@@ -83,11 +83,11 @@ cd firmware && pio run       # compile check
 | Workflow | Runs on | Does |
 |---|---|---|
 | [CI](.github/workflows/ci.yml) | push to `main`, pull requests | Typecheck, lint and test `mobile/`, test `server/` |
-| [Security](.github/workflows/security.yml) | push, pull requests, every Monday | gitleaks secret scan, `npm audit` for high and critical issues, npm registry signatures, actionlint |
+| [Security](.github/workflows/security.yml) | push and pull requests to `main`, every Monday | gitleaks secret scan, `npm audit` for high and critical issues, npm registry signatures, actionlint |
 | [Android APK](.github/workflows/android.yml) | tag `v*`, or run by hand | Runs Security and CI first, then builds, signs and publishes the APK as a GitHub Release |
 | [gitleaks](.github/workflows/gitleaks.yml) | push and pull requests to `main` | Scans the pushed commits for secrets |
 
-Dependabot opens weekly update PRs for `server/` and GitHub Actions, and security-only PRs for `mobile/` so Expo's pinned versions stay in step with the SDK. How to cut a release: [docs/android.md](docs/android.md).
+Dependabot opens weekly minor and patch PRs for `server/`, monthly PRs for GitHub Actions, and security-only PRs for `mobile/` so Expo's pinned versions stay in step with the SDK. How to cut a release: [docs/android.md](docs/android.md).
 
 ## Docs
 

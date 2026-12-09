@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="470" viewBox="0 0 1000 470" role="img" aria-labelledby="title">
+<title id="title">How a command reaches the device: the app posts to the API, which checks membership and manual mode, publishes to the control topic, the broker forwards it to the ESP32, the ESP32 publishes its new state, and the broker delivers that state to the API, which stores and logs it, and to the app, which updates.</title>
+<defs>
+<style>
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif}
+.card{fill:#f6f8f9;stroke:#d8dde0}
+.band{fill:#eaeef0}
+.cap{fill:#7a858c;font-size:11px;font-weight:700;letter-spacing:.12em}
+.node{fill:#fff;stroke:#cdd2d4}
+.t{fill:#15191c;font-size:15px;font-weight:650}
+.s{fill:#5f6a72;font-size:12.5px}
+.e{fill:none;stroke:#8f989e;stroke-width:1.6}
+.d{stroke-dasharray:5 4}
+.ah{fill:#8f989e}
+.lb{fill:#f6f8f9}
+.l{fill:#49535a;font-size:12px;font-weight:600}
+.dev{fill:#a47a3a}.cld{fill:#1f5fd1}.app{fill:#2e6b3a}.sto{fill:#5f6a72}
+.devs{stroke:#a47a3a}.clds{stroke:#1f5fd1}.apps{stroke:#2e6b3a}.stos{stroke:#5f6a72}
+.num{fill:#15191c}.numt{fill:#fff;font-size:11px;font-weight:700}
+.life{stroke:#cdd2d4;stroke-width:1.4;stroke-dasharray:3 4}
+@media (prefers-color-scheme: dark){
+.card{fill:#161b21;stroke:#2b3238}
+.band{fill:#1c2228}
+.cap{fill:#7f8a91}
+.node{fill:#1f2429;stroke:#353d44}
+.t{fill:#e8ecee}
+.s{fill:#9aa4ab}
+.e{stroke:#6f7a81}
+.ah{fill:#6f7a81}
+.lb{fill:#161b21}
+.l{fill:#b9c1c6}
+.dev{fill:#d6a95f}.cld{fill:#7aa7ff}.app{fill:#6cbf7b}.sto{fill:#9aa4ab}
+.devs{stroke:#d6a95f}.clds{stroke:#7aa7ff}.apps{stroke:#6cbf7b}.stos{stroke:#9aa4ab}
+.num{fill:#e8ecee}.numt{fill:#15191c}
+.life{stroke:#3a434a}
+}</style>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 1 L10 5 L0 9 z"/></marker>
+</defs>
+<rect class="card" x="0.5" y="0.5" width="999" height="469" rx="14"/>
+<line class="life" x1="125" y1="72" x2="125" y2="442"/>
+<line class="life" x1="375" y1="72" x2="375" y2="442"/>
+<line class="life" x1="625" y1="72" x2="625" y2="442"/>
+<line class="life" x1="875" y1="72" x2="875" y2="442"/>
+<g><rect class="node" x="45" y="28" width="160" height="44" rx="22"/><rect class="app" x="63" y="46" width="8" height="8" rx="4"/><text class="t" text-anchor="middle" x="131" y="55">App</text></g>
+<g><rect class="node" x="295" y="28" width="160" height="44" rx="22"/><rect class="cld" x="313" y="46" width="8" height="8" rx="4"/><text class="t" text-anchor="middle" x="381" y="55">API</text></g>
+<g><rect class="node" x="545" y="28" width="160" height="44" rx="22"/><rect class="cld" x="563" y="46" width="8" height="8" rx="4"/><text class="t" text-anchor="middle" x="631" y="55">Broker</text></g>
+<g><rect class="node" x="795" y="28" width="160" height="44" rx="22"/><rect class="dev" x="813" y="46" width="8" height="8" rx="4"/><text class="t" text-anchor="middle" x="881" y="55">ESP32</text></g>
+<path class="e" d="M133 128 L367 128" marker-end="url(#a)"/><g><rect class="lb" x="133" y="94" width="234" height="24" rx="6"/><circle class="num" cx="139" cy="106" r="10"/><text class="numt" text-anchor="middle" x="139" y="110">1</text><text class="l" style="font-size:13px" x="155" y="111">POST /api/actuators/&lt;MAC&gt;:fan1</text></g>
+<g><rect class="node" x="285" y="152" width="180" height="32" rx="8"/><circle class="num" cx="303" cy="168" r="10"/><text class="numt" text-anchor="middle" x="303" y="172">2</text><text class="l" style="font-size:13px" x="319" y="173">member? MANUAL mode?</text></g>
+<path class="e" d="M383 236 L617 236" marker-end="url(#a)"/><g><rect class="lb" x="404" y="202" width="192" height="24" rx="6"/><circle class="num" cx="410" cy="214" r="10"/><text class="numt" text-anchor="middle" x="410" y="218">3</text><text class="l" style="font-size:13px" x="426" y="219">…/actuators/fan1/control</text></g>
+<path class="e" d="M633 286 L867 286" marker-end="url(#a)"/><g><rect class="lb" x="713.5" y="252" width="73" height="24" rx="6"/><circle class="num" cx="719.5" cy="264" r="10"/><text class="numt" text-anchor="middle" x="719.5" y="268">4</text><text class="l" style="font-size:13px" x="735.5" y="269">control</text></g>
+<path class="e" d="M867 336 L633 336" marker-end="url(#a)"/><g><rect class="lb" x="661" y="302" width="178" height="24" rx="6"/><circle class="num" cx="667" cy="314" r="10"/><text class="numt" text-anchor="middle" x="667" y="318">5</text><text class="l" style="font-size:13px" x="683" y="319">…/actuators/fan1/state</text></g>
+<path class="e d" d="M617 386 L383 386" marker-end="url(#a)"/><g><rect class="lb" x="407.5" y="352" width="185" height="24" rx="6"/><circle class="num" cx="413.5" cy="364" r="10"/><text class="numt" text-anchor="middle" x="413.5" y="368">6</text><text class="l" style="font-size:13px" x="429.5" y="369">state (stored + logged)</text></g>
+<path class="e d" d="M617 436 L133 436" marker-end="url(#a)"/><g><rect class="lb" x="300" y="402" width="150" height="24" rx="6"/><circle class="num" cx="306" cy="414" r="10"/><text class="numt" text-anchor="middle" x="306" y="418">7</text><text class="l" style="font-size:13px" x="322" y="419">state (UI updates)</text></g>
+</svg>

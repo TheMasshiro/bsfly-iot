@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="280" viewBox="0 0 1000 280" role="img" aria-labelledby="title">
+<title id="title">Android release: a v* tag runs Security and Checks in parallel; when both pass, expo prebuild and gradle build the APK. If the release keystore secrets are set it is signed with the release key, otherwise it keeps the debug signature. Either way it is published as a GitHub Release.</title>
+<defs>
+<style>
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif}
+.card{fill:#f6f8f9;stroke:#d8dde0}
+.band{fill:#eaeef0}
+.cap{fill:#7a858c;font-size:11px;font-weight:700;letter-spacing:.12em}
+.node{fill:#fff;stroke:#cdd2d4}
+.t{fill:#15191c;font-size:15px;font-weight:650}
+.s{fill:#5f6a72;font-size:12.5px}
+.e{fill:none;stroke:#8f989e;stroke-width:1.6}
+.d{stroke-dasharray:5 4}
+.ah{fill:#8f989e}
+.lb{fill:#f6f8f9}
+.l{fill:#49535a;font-size:12px;font-weight:600}
+.dev{fill:#a47a3a}.cld{fill:#1f5fd1}.app{fill:#2e6b3a}.sto{fill:#5f6a72}
+.devs{stroke:#a47a3a}.clds{stroke:#1f5fd1}.apps{stroke:#2e6b3a}.stos{stroke:#5f6a72}
+.num{fill:#15191c}.numt{fill:#fff;font-size:11px;font-weight:700}
+.life{stroke:#cdd2d4;stroke-width:1.4;stroke-dasharray:3 4}
+@media (prefers-color-scheme: dark){
+.card{fill:#161b21;stroke:#2b3238}
+.band{fill:#1c2228}
+.cap{fill:#7f8a91}
+.node{fill:#1f2429;stroke:#353d44}
+.t{fill:#e8ecee}
+.s{fill:#9aa4ab}
+.e{stroke:#6f7a81}
+.ah{fill:#6f7a81}
+.lb{fill:#161b21}
+.l{fill:#b9c1c6}
+.dev{fill:#d6a95f}.cld{fill:#7aa7ff}.app{fill:#6cbf7b}.sto{fill:#9aa4ab}
+.devs{stroke:#d6a95f}.clds{stroke:#7aa7ff}.apps{stroke:#6cbf7b}.stos{stroke:#9aa4ab}
+.num{fill:#e8ecee}.numt{fill:#15191c}
+.life{stroke:#3a434a}
+}</style>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 1 L10 5 L0 9 z"/></marker>
+</defs>
+<rect class="card" x="0.5" y="0.5" width="999" height="279" rx="14"/>
+<path class="e" d="M130 140 L140 140 L140 82 L150 82" marker-end="url(#a)"/>
+<path class="e" d="M140 140 L140 198 L150 198" marker-end="url(#a)"/>
+<path class="e" d="M320 82 L330 82 L330 140 L340 140" marker-end="url(#a)"/>
+<path class="e" d="M320 198 L330 198 L330 140"/>
+<path class="e" d="M510 140 L520 140" marker-end="url(#a)"/>
+<path class="e" d="M660 140 L675 140 L675 82 L690 82" marker-end="url(#a)"/>
+<path class="e" d="M675 140 L675 198 L690 198" marker-end="url(#a)"/>
+<g><rect class="lb" x="656.5" y="100" width="37" height="22" rx="11"/><text class="l" text-anchor="middle" x="675" y="115">yes</text></g>
+<g><rect class="lb" x="660.5" y="158" width="29" height="22" rx="11"/><text class="l" text-anchor="middle" x="675" y="173">no</text></g>
+<path class="e" d="M830 82 L845 82 L845 140 L860 140" marker-end="url(#a)"/>
+<path class="e" d="M830 198 L845 198 L845 140"/>
+<g><rect class="node" x="20" y="108" width="110" height="64" rx="10"/><rect class="sto" x="20" y="120" width="4" height="40" rx="2"/><text class="t" x="40" y="136">Push tag</text><text class="s" x="40" y="154">v*</text></g>
+<g><rect class="node" x="150" y="47" width="170" height="70" rx="10"/><rect class="cld" x="150" y="59" width="4" height="46" rx="2"/><text class="t" x="170" y="78">Security</text><text class="s" x="170" y="96">secrets · audit · lint</text></g>
+<g><rect class="node" x="150" y="163" width="170" height="70" rx="10"/><rect class="cld" x="150" y="175" width="4" height="46" rx="2"/><text class="t" x="170" y="194">Checks</text><text class="s" x="170" y="212">typecheck · lint · tests</text></g>
+<g><rect class="node" x="340" y="105" width="170" height="70" rx="10"/><rect class="app" x="340" y="117" width="4" height="46" rx="2"/><text class="t" x="360" y="136">Build APK</text><text class="s" x="360" y="154">prebuild + gradle</text></g>
+<g><path class="node" d="M590 95 L660 140 L590 185 L520 140 Z"/><text class="t" text-anchor="middle" x="590" y="145">Keystore?</text></g>
+<g><rect class="node" x="690" y="47" width="140" height="70" rx="10"/><rect class="app" x="690" y="59" width="4" height="46" rx="2"/><text class="t" x="710" y="78">Release key</text><text class="s" x="710" y="96">signed</text></g>
+<g><rect class="node" x="690" y="163" width="140" height="70" rx="10"/><rect class="sto" x="690" y="175" width="4" height="46" rx="2"/><text class="t" x="710" y="194">Debug key</text><text class="s" x="710" y="212">testing only</text></g>
+<g><rect class="node" x="860" y="105" width="120" height="70" rx="10"/><rect class="app" x="860" y="117" width="4" height="46" rx="2"/><text class="t" x="880" y="136">Publish</text><text class="s" x="880" y="154">GitHub Release</text></g>
+</svg>
