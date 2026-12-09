@@ -67,11 +67,10 @@ Run `pio device monitor`. Once the device joins Wi-Fi it prints `Device ID: AA:B
 
 You can also open `http://<device-ip>/status` from a browser on the same network and read `deviceId`.
 
-## Tests
+## Checks
 
 ```bash
-cd mobile && npm run typecheck && npm run lint && npm test
-cd server && npm test        # API tests on in-memory Postgres
+cd mobile && npm run typecheck && npm run lint
 cd firmware && pio run       # compile check
 ```
 
@@ -81,7 +80,7 @@ cd firmware && pio run       # compile check
 
 | Workflow | Runs on | Does |
 |---|---|---|
-| [CI](.github/workflows/ci.yml) | push to `main`, pull requests | Typecheck, lint and test `mobile/`, test `server/` |
+| [CI](.github/workflows/ci.yml) | push to `main`, pull requests | Typecheck and lint `mobile/` |
 | [Security](.github/workflows/security.yml) | push and pull requests to `main`, every Monday | gitleaks secret scan, `npm audit` for high and critical issues, npm registry signatures, actionlint |
 | [Android APK](.github/workflows/android.yml) | tag `v*`, or run by hand | Runs Security and CI first, then builds, signs and publishes the APK as a GitHub Release |
 | [gitleaks](.github/workflows/gitleaks.yml) | push and pull requests to `main` | Scans the pushed commits for secrets |

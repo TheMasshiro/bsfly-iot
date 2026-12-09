@@ -12,13 +12,11 @@ src/
   middleware/     auth (Clerk + device API key), validation, rate limits
 drizzle/          SQL migrations
 scripts/          one-off MongoDB → Postgres import
-test/             API tests on in-memory Postgres (pglite)
 ```
 
 | Command | Does |
 |---|---|
 | `npm run dev` | start with reload |
-| `npm test` | run tests |
 | `npm run db:migrate` | apply migrations |
 | `npm run db:generate` | new migration after editing `schema.js` |
 | `npm run db:studio` | browse data |

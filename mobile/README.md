@@ -8,7 +8,6 @@ Expo SDK 58 app for Android and web.
 | Animation | Reanimated 4. Respects the system's reduce motion setting. |
 | Auth | Clerk, headless: our own sign-in, sign-up, code and reset screens |
 | Live data | MQTT over WebSockets, subscribe-only |
-| Tests | Jest + React Native Testing Library |
 
 ## Run it
 
@@ -24,7 +23,6 @@ EXPO_PUBLIC_DEMO=1 npx expo start --web --clear   # fake data, no accounts neede
 | `npm start` | Metro dev server |
 | `npm run web` | open in the browser |
 | `npm run android` | open on a connected phone or emulator |
-| `npm test` | Jest |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript |
 
@@ -95,5 +93,4 @@ src/
   theme/        tokens, fonts, light and dark
   demo/         fake Clerk, MQTT and API for demo mode
   utils/        API client
-jest/           test mocks
 ```
