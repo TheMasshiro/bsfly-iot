@@ -123,6 +123,16 @@ test("offline readings upload in batches and keep their timestamps", async () =>
   assert.ok(stored.some((r) => r.recordedAt.getTime() === at));
 });
 
+test("mqtt status messages flip the device offline and back online at once", async () => {
+  const statusOf = async () => (await t.call("GET", "/api/devices/user/me", { user: "alice" })).body[0].status;
+  await handleMessage(`devices/${MAC}/status`, Buffer.from("online"));
+  assert.equal(await statusOf(), "online");
+  await handleMessage(`devices/${MAC}/status`, Buffer.from("offline"));
+  assert.equal(await statusOf(), "offline");
+  await handleMessage(`devices/${MAC}/status`, Buffer.from("online"));
+  assert.equal(await statusOf(), "online");
+});
+
 test("mqtt state messages are stored with the right drawer", async () => {
   await handleMessage(`devices/${MAC}/actuators/fan4/state`, Buffer.from(JSON.stringify({ state: true })));
   await handleMessage(`devices/${MAC}/sensors`, Buffer.from(JSON.stringify({ drawerName: "Drawer 2", temperature: 31 })));

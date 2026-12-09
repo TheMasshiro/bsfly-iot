@@ -20,8 +20,13 @@ export function apiKeyMatches(device, candidate) {
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
-export const isOnline = (device, nowMs = Date.now()) =>
-  Boolean(device.lastSeen) && nowMs - new Date(device.lastSeen).getTime() < ONLINE_WINDOW_MS;
+export const offlineAt = new Map();
+
+export const isOnline = (device, nowMs = Date.now()) => {
+  if (!device.lastSeen) return false;
+  const seen = new Date(device.lastSeen).getTime();
+  return nowMs - seen < ONLINE_WINDOW_MS && !((offlineAt.get(device.id) ?? 0) >= seen);
+};
 
 export const normalizeMac = (mac) => String(mac).toUpperCase().replace(/-/g, ":");
 

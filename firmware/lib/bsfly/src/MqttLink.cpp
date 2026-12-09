@@ -306,6 +306,7 @@ void mqttReconnect()
 
   mqttClient.setServer(MQTT_BROKER, MQTT_PORT);
   mqttClient.setCallback(mqttCallback);
+  mqttClient.setKeepAlive(MQTT_KEEPALIVE_S);
 
   if (!mqttClient.connected())
   {
@@ -313,19 +314,23 @@ void mqttReconnect()
     Serial.print(F("Connecting to MQTT broker "));
     Serial.println(MQTT_BROKER);
 
+    char statusTopic[96];
+    snprintf(statusTopic, sizeof(statusTopic), "%s/%s/status", MQTT_BASE_TOPIC, DEVICE_ID.c_str());
+
     bool ok = false;
     if (strlen(MQTT_USER) > 0)
     {
-      ok = mqttClient.connect(clientId.c_str(), MQTT_USER, MQTT_PASS);
+      ok = mqttClient.connect(clientId.c_str(), MQTT_USER, MQTT_PASS, statusTopic, 1, true, "offline");
     }
     else
     {
-      ok = mqttClient.connect(clientId.c_str());
+      ok = mqttClient.connect(clientId.c_str(), statusTopic, 1, true, "offline");
     }
 
     if (ok)
     {
       Serial.println(F("MQTT connected"));
+      mqttClient.publish(statusTopic, "online", true);
       String topic = "devices/" + DEVICE_ID + "/actuators/+/control";
       mqttClient.subscribe(topic.c_str());
       setRequestedControlMode(requestedControlMode);

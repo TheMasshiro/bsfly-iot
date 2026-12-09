@@ -7,6 +7,7 @@ import { env } from "@/config/env";
 type ActuatorCallback = (data: any) => void;
 type ModeCallback = (data: { deviceId: string; mode: 'auto' | 'manual' }) => void;
 type DeviceActivityCallback = (data: { deviceId: string; lastSeen: string }) => void;
+type StatusCallback = (data: { deviceId: string; status: 'online' | 'offline' }) => void;
 type SensorCallback = (data: any) => void;
 type ErrorCallback = (error: Error) => void;
 type StateMap = Record<string, any>;
@@ -20,6 +21,7 @@ class ActuatorService {
   private sensorListeners: Map<string, Set<SensorCallback>> = new Map();
   private errorListeners: Set<ErrorCallback> = new Set();
   private healthListeners: Set<() => void> = new Set();
+  private statusListeners: Set<StatusCallback> = new Set();
   private latestHealth: Record<string, DeviceHealth> = {};
   private retryCount: number = 0;
   private maxRetries: number = 3;
@@ -107,6 +109,14 @@ class ActuatorService {
 
   offError(callback: ErrorCallback) {
     this.errorListeners.delete(callback);
+  }
+
+  onStatus(callback: StatusCallback) {
+    this.statusListeners.add(callback);
+  }
+
+  offStatus(callback: StatusCallback) {
+    this.statusListeners.delete(callback);
   }
 
   subscribeHealth = (callback: () => void) => {
@@ -285,6 +295,12 @@ class ActuatorService {
           }
         });
 
+        this.mqttClient!.subscribe("devices/+/status", (err) => {
+          if (err) {
+            console.error("MQTT status subscribe error:", err);
+          }
+        });
+
         this.mqttClient!.subscribe("devices/+/health", (err) => {
           if (err) {
             console.error("MQTT health subscribe error:", err);
@@ -334,6 +350,15 @@ class ActuatorService {
         if (deviceId) {
           this.notifyDeviceActivity(deviceId);
           this.notifySensorListeners(deviceId, payload);
+        }
+        return;
+      }
+
+      if (parts.length === 3 && parts[0] === "devices" && parts[2] === "status") {
+        const status = message.toString();
+        const deviceId = mac ? await this.resolveDeviceId(mac) : null;
+        if (deviceId && (status === "online" || status === "offline")) {
+          this.statusListeners.forEach((l) => l({ deviceId, status }));
         }
         return;
       }

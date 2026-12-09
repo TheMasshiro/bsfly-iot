@@ -33,6 +33,7 @@
  * Concurrency Model (ESP32 / FreeRTOS)
  * -----------------------------------
  *  - loop(): connectivity supervision, MQTT loop/drain, light timer expiry, health logging.
+ *  - Task watchdog (30 s) on loop() and sensorTask(): a hang reboots the board.
  *  - sensorTask(): periodic sensor collection and local control decisions.
  *  - heartbeatTask(): HTTPS heartbeat every 10 s only while MQTT is down (MQTT traffic keeps lastSeen fresh), plus on WiFi reconnect.
  *  - sdUploadTask(): every 30 s while a backlog exists (or when notified), uploads buffered SD readings in batches.
@@ -122,6 +123,7 @@
 
 #include <Arduino.h>
 #include <Wire.h>
+#include <esp_task_wdt.h>
 #include "Actuators.h"
 #include "Config.h"
 #include "Display.h"
@@ -158,6 +160,13 @@ void setup()
   Serial.begin(115200);
   delay(1000);
 
+  esp_task_wdt_config_t wdt{};
+  wdt.timeout_ms = WATCHDOG_TIMEOUT_MS;
+  wdt.idle_core_mask = 1 << 0;
+  wdt.trigger_panic = true;
+  if (esp_task_wdt_reconfigure(&wdt) != ESP_OK)
+    esp_task_wdt_init(&wdt);
+
   if (!gTlsMutex)
     gTlsMutex = xSemaphoreCreateMutex();
   configureTlsClient(gHttpsClient, SERVER_ROOT_CA, "HTTPS");
@@ -186,6 +195,8 @@ void setup()
     mqttEnabled = true;
     mqttReconnect();
   }
+
+  enableLoopWDT();
 }
 
 void loop()

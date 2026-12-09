@@ -69,6 +69,7 @@ test("resume reconnects and subscribes each topic once, and each message reaches
   expect(clients[1].subscribe.mock.calls.map(([topic]) => topic)).toEqual([
     "devices/+/sensors",
     "devices/+/actuators/mode/+",
+    "devices/+/status",
     "devices/+/health",
     "devices/+/actuators/+/state",
   ]);
@@ -107,4 +108,22 @@ test("retained health messages are kept per device and announced", async () => {
   expect(listener).toHaveBeenCalledTimes(1);
   expect(actuatorService.healthOf("d1")).toEqual(health);
   stop();
+});
+
+test("status messages reach status listeners without counting as activity", async () => {
+  actuatorService.connect();
+  await flush();
+  open(clients[0]);
+  const status = jest.fn();
+  const activity = jest.fn();
+  actuatorService.onStatus(status);
+  actuatorService.onDeviceActivity(activity);
+  clients[0].emit("message", "devices/AA:BB:CC:DD:EE:01/status", Buffer.from("offline"));
+  clients[0].emit("message", "devices/AA:BB:CC:DD:EE:01/status", Buffer.from("garbage"));
+  await flush();
+  expect(status).toHaveBeenCalledTimes(1);
+  expect(status).toHaveBeenCalledWith({ deviceId: "d1", status: "offline" });
+  expect(activity).not.toHaveBeenCalled();
+  actuatorService.offStatus(status);
+  actuatorService.offDeviceActivity(activity);
 });

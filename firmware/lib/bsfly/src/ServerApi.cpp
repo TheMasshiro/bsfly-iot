@@ -10,6 +10,7 @@ void configureTlsClient(WiFiClientSecure &client, const char *rootCa, const char
 #else
   client.setCACert(rootCa);
 #endif
+  client.setHandshakeTimeout(10);
 }
 
 bool tlsTryLock(TickType_t waitTicks)

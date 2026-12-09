@@ -15,6 +15,7 @@ The app never publishes to MQTT. Every command goes through the API, which check
 | Topic | From | Payload |
 |---|---|---|
 | `devices/<MAC>/sensors` | ESP32 | `{drawerName, temperature, humidity, leftSubstrate, centerSubstrate, rightSubstrate, ammonia}` |
+| `devices/<MAC>/status` | ESP32 + broker | `online` on connect; the broker publishes `offline` (last will) when the device drops (retained) |
 | `devices/<MAC>/health` | ESP32 | `{uptime, heap, minHeap, rssi, sdBacklog, mqttDrops, resetReason}` (retained, every 60 s) |
 | `devices/<MAC>/actuators/<name>/state` | ESP32 | `{state}`: `true`/`false`, or `{time, startTime}` for the light timer |
 | `devices/<MAC>/actuators/<name>/control` | API | `{state}` |
@@ -29,7 +30,7 @@ The app never publishes to MQTT. Every command goes through the API, which check
 | Clerk | Svix signature | `POST /api/webhooks/clerk` |
 | Anyone | none | `GET /api/time`, `GET /health` |
 
-The API counts a device as online if its last heartbeat or MQTT message arrived in the past 20 s. It works this out when it reads the device, so no background job has to mark devices offline.
+The API counts a device as online if its last heartbeat or MQTT message arrived in the past 20 s, and as offline as soon as the broker publishes its `offline` last will. It works this out when it reads the device, so no background job has to mark devices offline.
 
 ## Repo layout
 

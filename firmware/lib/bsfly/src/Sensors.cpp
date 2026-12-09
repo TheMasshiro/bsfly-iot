@@ -4,6 +4,7 @@
 #include "MqttLink.h"
 #include "ServerApi.h"
 #include "Storage.h"
+#include <esp_task_wdt.h>
 
 void sendOrStoreSensorReading(const char *drawerName, float temperature, float humidity, int leftSubstrate, int centerSubstrate, int rightSubstrate, int ammonia);
 
@@ -626,6 +627,7 @@ void sensorTask(void *pvParameters)
   // Spread initial load a little so we don't collide with boot MQTT/heartbeat setup.
   vTaskDelay(pdMS_TO_TICKS(2000));
   lastWake = xTaskGetTickCount();
+  esp_task_wdt_add(nullptr);
 
   for (;;)
   {
@@ -641,6 +643,7 @@ void sensorTask(void *pvParameters)
       Serial.println(F(" ms"));
     }
 
+    esp_task_wdt_reset();
     vTaskDelayUntil(&lastWake, pdMS_TO_TICKS(SENSOR_INTERVAL));
   }
 }

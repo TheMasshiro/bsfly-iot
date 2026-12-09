@@ -24,7 +24,7 @@ Create two users, then set their rules under Access Control > Authorization:
 | User | Used by | Allow |
 |---|---|---|
 | `bsfly-server` | API + ESP32 | publish + subscribe `devices/#` |
-| `bsfly-web` | browser | subscribe only: `devices/+/sensors`, `devices/+/health`, `devices/+/actuators/#` |
+| `bsfly-web` | browser | subscribe only: `devices/+/sensors`, `devices/+/status`, `devices/+/health`, `devices/+/actuators/#` |
 
 The browser user ships in the public JS bundle and the APK, which is why it can't publish. Download the broker's CA certificate and paste it into `MQTT_ROOT_CA` in the firmware.
 

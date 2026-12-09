@@ -4,7 +4,7 @@ import { db } from "../db/index.js";
 import { devices } from "../db/schema.js";
 import { lightSecondsRemaining, toLightTimer } from "./actuators.js";
 import { getState, logEvent, saveState } from "./actuatorStore.js";
-import { findDevice, touchDevice } from "./devices.js";
+import { findDevice, offlineAt, touchDevice } from "./devices.js";
 import { storeReading } from "./readings.js";
 
 let client = null;
@@ -54,6 +54,17 @@ export async function handleMessage(topic, message) {
   const [root, mac, kind, actuator, leaf] = topic.split("/");
   if (root !== "devices" || !mac) return;
 
+  if (kind === "status") {
+    const device = await findDevice(mac);
+    if (!device) return;
+    if (message.toString() === "offline") offlineAt.set(device.id, Date.now());
+    else {
+      offlineAt.delete(device.id);
+      await touchDevice(device.id);
+    }
+    return;
+  }
+
   if (kind === "sensors") {
     const device = await deviceFor(mac);
     if (device) await storeReading(device.id, parse(message));
@@ -79,7 +90,7 @@ export function initMqtt(url = process.env.MQTT_BROKER_URL) {
   });
 
   client.on("connect", () => {
-    client.subscribe(["devices/+/sensors", "devices/+/actuators/+/state"], { qos: 0 });
+    client.subscribe(["devices/+/sensors", "devices/+/status", "devices/+/actuators/+/state"], { qos: 0 });
     console.log("MQTT connected");
   });
   client.on("message", (topic, message) =>

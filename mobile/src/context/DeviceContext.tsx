@@ -84,12 +84,18 @@ export const DeviceProvider: FC<{ children: ReactNode }> = ({ children }) => {
             applyLiveDeviceUpdate(deviceId, { controlMode: mode });
         };
 
+        const handleStatus = ({ deviceId, status }: { deviceId: string; status: "online" | "offline" }) => {
+            applyLiveDeviceUpdate(deviceId, { status });
+        };
+
         actuatorService.onDeviceActivity(handleDeviceActivity);
         actuatorService.onMode(handleModeUpdate);
+        actuatorService.onStatus(handleStatus);
 
         return () => {
             actuatorService.offDeviceActivity(handleDeviceActivity);
             actuatorService.offMode(handleModeUpdate);
+            actuatorService.offStatus(handleStatus);
         };
     }, []);
 
