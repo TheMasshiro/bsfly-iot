@@ -28,15 +28,34 @@ const RULES = {
   ammonia: isValidAmmonia,
 };
 
+const invalidField = (reading) => Object.entries(RULES).find(([key, ok]) => reading[key] !== undefined && !ok(reading[key]))?.[0];
+
 router.post("/", requireDeviceKey, sensorLimiter, async (req, res) => {
   const reading = readingFromPayload(req.body);
-  const invalid = Object.entries(RULES).find(([key, ok]) => reading[key] !== undefined && !ok(reading[key]));
-  if (invalid) return res.status(400).json({ error: `Invalid ${invalid[0]} value` });
+  const invalid = invalidField(reading);
+  if (invalid) return res.status(400).json({ error: `Invalid ${invalid} value` });
 
   const drawer = await getOrCreateDrawer(req.device.id, req.body.drawerName);
   await db.insert(readings).values({ drawerId: drawer.id, ...reading });
   await touchDevice(req.device.id);
   res.status(201).json({ success: true });
+});
+
+router.post("/batch", requireDeviceKey, sensorLimiter, async (req, res) => {
+  const items = Array.isArray(req.body?.readings) ? req.body.readings : [];
+  if (items.length === 0 || items.length > 100) return res.status(400).json({ error: "Expected 1 to 100 readings" });
+
+  const rows = [];
+  for (const item of items) {
+    if (!item || typeof item !== "object") continue;
+    const reading = readingFromPayload(item);
+    if (invalidField(reading)) continue;
+    const drawer = await getOrCreateDrawer(req.device.id, item.drawerName);
+    rows.push({ drawerId: drawer.id, ...reading });
+  }
+  if (rows.length) await db.insert(readings).values(rows);
+  await touchDevice(req.device.id);
+  res.status(201).json({ stored: rows.length, skipped: items.length - rows.length });
 });
 
 router.get("/device/:deviceId", requireAuth, requireMembership, async (req, res) => {

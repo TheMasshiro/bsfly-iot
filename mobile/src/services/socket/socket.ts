@@ -10,6 +10,7 @@ type DeviceActivityCallback = (data: { deviceId: string; lastSeen: string }) => 
 type SensorCallback = (data: any) => void;
 type ErrorCallback = (error: Error) => void;
 type StateMap = Record<string, any>;
+export type DeviceHealth = { uptime: number; heap: number; minHeap: number; rssi: number; sdBacklog: number; mqttDrops: number; resetReason: string };
 type TokenGetter = () => Promise<string | null>;
 
 class ActuatorService {
@@ -18,6 +19,8 @@ class ActuatorService {
   private deviceActivityListeners: Set<DeviceActivityCallback> = new Set();
   private sensorListeners: Map<string, Set<SensorCallback>> = new Map();
   private errorListeners: Set<ErrorCallback> = new Set();
+  private healthListeners: Set<() => void> = new Set();
+  private latestHealth: Record<string, DeviceHealth> = {};
   private retryCount: number = 0;
   private maxRetries: number = 3;
   private retryDelay: number = 2000;
@@ -104,6 +107,17 @@ class ActuatorService {
 
   offError(callback: ErrorCallback) {
     this.errorListeners.delete(callback);
+  }
+
+  subscribeHealth = (callback: () => void) => {
+    this.healthListeners.add(callback);
+    return () => {
+      this.healthListeners.delete(callback);
+    };
+  };
+
+  healthOf(deviceId: string): DeviceHealth | null {
+    return this.latestHealth[deviceId] ?? null;
   }
 
   onSensor(deviceId: string, callback: SensorCallback) {
@@ -247,7 +261,6 @@ class ActuatorService {
       this.mqttUrl = env.mqttUrl;
 
       await this.ensureDeviceMappings();
-
       const username = env.mqttUsername;
       const password = env.mqttPassword;
 
@@ -269,6 +282,12 @@ class ActuatorService {
         this.mqttClient!.subscribe("devices/+/actuators/mode/+", (err) => {
           if (err) {
             console.error("MQTT mode subscribe error:", err);
+          }
+        });
+
+        this.mqttClient!.subscribe("devices/+/health", (err) => {
+          if (err) {
+            console.error("MQTT health subscribe error:", err);
           }
         });
 
@@ -315,6 +334,16 @@ class ActuatorService {
         if (deviceId) {
           this.notifyDeviceActivity(deviceId);
           this.notifySensorListeners(deviceId, payload);
+        }
+        return;
+      }
+
+      if (parts.length === 3 && parts[0] === "devices" && parts[2] === "health") {
+        const payload = this.parseMqttPayload(message);
+        const deviceId = mac ? await this.resolveDeviceId(mac) : null;
+        if (deviceId && payload && typeof payload === "object") {
+          this.latestHealth = { ...this.latestHealth, [deviceId]: payload as DeviceHealth };
+          this.healthListeners.forEach((l) => l());
         }
         return;
       }

@@ -26,7 +26,7 @@
  *
  * Connectivity / Data Path
  *  - WiFi is provisioned via WiFiManager.
- *  - MQTT publishes sensor readings and actuator state; receives actuator commands.
+ *  - MQTT publishes sensor readings, actuator state and retained device health; receives actuator commands.
  *  - HTTPS: heartbeat + time endpoint; SD upload uses HTTPS when online.
  *  - SD card: append-only line-delimited JSON buffer for offline storage and retry upload.
  *
@@ -35,7 +35,7 @@
  *  - loop(): connectivity supervision, MQTT loop/drain, light timer expiry, health logging.
  *  - sensorTask(): periodic sensor collection and local control decisions.
  *  - heartbeatTask(): HTTPS heartbeat every 10 s only while MQTT is down (MQTT traffic keeps lastSeen fresh), plus on WiFi reconnect.
- *  - sdUploadTask(): sleeps until notified, then uploads buffered SD readings.
+ *  - sdUploadTask(): every 30 s while a backlog exists (or when notified), uploads buffered SD readings in batches.
  *  - sdCountTask(): recounts buffered SD readings at boot and after an upload; appends bump the count.
  *
  * Robustness / Degraded Operation
@@ -230,6 +230,11 @@ void loop()
     if (!mqttClient.connected() && currentTime - lastMqttReconnectAttempt >= MQTT_RECONNECT_INTERVAL_MS)
       mqttReconnect();
     mqttClient.loop();
+
+    static unsigned long lastHealth = 0;
+    if (mqttClient.connected() && (lastHealth == 0 || currentTime - lastHealth >= HEALTH_INTERVAL_MS) && publishHealth())
+      lastHealth = currentTime;
+
     mqttDrainQueue();
   }
 

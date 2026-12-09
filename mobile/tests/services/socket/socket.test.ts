@@ -69,6 +69,7 @@ test("resume reconnects and subscribes each topic once, and each message reaches
   expect(clients[1].subscribe.mock.calls.map(([topic]) => topic)).toEqual([
     "devices/+/sensors",
     "devices/+/actuators/mode/+",
+    "devices/+/health",
     "devices/+/actuators/+/state",
   ]);
 
@@ -91,4 +92,19 @@ test("MQTT connect options and REST calls use the fresh token after resume", asy
 
   await actuatorService.getState("d1:fan1");
   expect(restAuthorization[restAuthorization.length - 1]).toBe("Bearer t2");
+});
+
+test("retained health messages are kept per device and announced", async () => {
+  actuatorService.connect();
+  await flush();
+  open(clients[0]);
+  const listener = jest.fn();
+  const stop = actuatorService.subscribeHealth(listener);
+  const health = { uptime: 90, heap: 120000, minHeap: 90000, rssi: -61, sdBacklog: 4, mqttDrops: 0, resetReason: "power on" };
+  clients[0].emit("message", "devices/AA:BB:CC:DD:EE:01/health", Buffer.from(JSON.stringify(health)));
+  await flush();
+  expect(clients[0].subscribe).toHaveBeenCalledWith("devices/+/health", expect.any(Function));
+  expect(listener).toHaveBeenCalledTimes(1);
+  expect(actuatorService.healthOf("d1")).toEqual(health);
+  stop();
 });

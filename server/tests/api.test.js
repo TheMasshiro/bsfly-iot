@@ -97,6 +97,32 @@ test("actuator control respects AUTO mode", async () => {
   assert.equal(byKey.body.state, true);
 });
 
+test("offline readings upload in batches and keep their timestamps", async () => {
+  const at = Date.UTC(2026, 0, 2, 3, 4, 5);
+  const ok = await t.call("POST", "/api/sensors/batch", {
+    key: apiKey,
+    body: {
+      macAddress: MAC,
+      readings: [
+        { drawerName: "Drawer 2", temperature: 29, humidity: 66, timestamp: at },
+        { drawerName: "Drawer 2", temperature: 29.5, humidity: 67, timestamp: at + 5000 },
+        { drawerName: "Drawer 2", humidity: 140 },
+        null,
+      ],
+    },
+  });
+  assert.equal(ok.status, 201);
+  assert.deepEqual(ok.body, { stored: 2, skipped: 2 });
+
+  assert.equal((await t.call("POST", "/api/sensors/batch", { key: apiKey, body: { macAddress: MAC, readings: [] } })).status, 400);
+  assert.equal((await t.call("POST", "/api/sensors/batch", { key: apiKey, body: { macAddress: MAC, temperature: 1 } })).status, 400);
+  assert.equal((await t.call("POST", "/api/sensors/batch", { body: { macAddress: MAC, readings: [{ temperature: 1 }] } })).status, 401);
+
+  const { readings } = await import("../src/db/schema.js");
+  const stored = await t.db.select().from(readings);
+  assert.ok(stored.some((r) => r.recordedAt.getTime() === at));
+});
+
 test("mqtt state messages are stored with the right drawer", async () => {
   await handleMessage(`devices/${MAC}/actuators/fan4/state`, Buffer.from(JSON.stringify({ state: true })));
   await handleMessage(`devices/${MAC}/sensors`, Buffer.from(JSON.stringify({ drawerName: "Drawer 2", temperature: 31 })));

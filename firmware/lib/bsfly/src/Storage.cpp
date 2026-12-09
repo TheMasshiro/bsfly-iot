@@ -105,6 +105,9 @@ void uploadStoredData()
   if (!canStartTlsNow("sdUpload"))
     return;
 
+  uint64_t serverNowMs = getServerTime();
+  uint64_t nowMs = (uint64_t)millis();
+
   // Serialize TLS across heartbeat/serverTime/sdUpload
   if (!tlsTryLock(pdMS_TO_TICKS(5000)))
   {
@@ -122,15 +125,12 @@ void uploadStoredData()
   const char *tempPath = "/temp_data.json";
   File tempFile = SD.open(tempPath, FILE_WRITE);
 
-  const String url = String(BACKEND_URL) + "/api/sensors";
+  const String url = String(BACKEND_URL) + "/api/sensors/batch";
 
   int uploaded = 0;
   int failed = 0;
-  int processedThisCycle = 0;
+  int batches = 0;
   bool hasPendingData = false;
-  uint64_t serverNowMs = getServerTime();
-  uint64_t nowMs = (uint64_t)millis();
-
   char lineBuf[1024];
 
   auto readLine = [&](File &f, char *buf, size_t bufLen) -> bool
@@ -156,11 +156,57 @@ void uploadStoredData()
     return strlen(buf) > 0;
   };
 
-  while (file.available())
-  {
-    if (processedThisCycle >= SD_UPLOAD_MAX_PER_CYCLE)
-      break;
+  JsonDocument batch;
+  batch["macAddress"] = DEVICE_ID;
+  JsonArray items = batch["readings"].to<JsonArray>();
 
+  auto flush = [&]()
+  {
+    if (items.size() == 0)
+      return;
+
+    String body;
+    serializeJson(batch, body);
+
+    HTTPClient http;
+    http.setTimeout(SD_UPLOAD_HTTP_TIMEOUT_MS);
+    int httpCode = -1;
+    if (http.begin(gHttpsClient, url))
+    {
+      http.addHeader("Content-Type", "application/json");
+      http.addHeader("x-api-key", DEVICE_API_KEY);
+      httpCode = http.POST(body);
+      http.end();
+    }
+
+    if (httpCode == 200 || httpCode == 201)
+    {
+      uploaded += items.size();
+      batches++;
+    }
+    else
+    {
+      failed += items.size();
+      if (tempFile)
+      {
+        for (JsonObject item : items)
+        {
+          serializeJson(item, tempFile);
+          tempFile.println();
+        }
+        hasPendingData = true;
+      }
+      batches = SD_UPLOAD_MAX_BATCHES;
+    }
+
+    batch.clear();
+    batch["macAddress"] = DEVICE_ID;
+    items = batch["readings"].to<JsonArray>();
+    yield();
+  };
+
+  while (file.available() && batches < SD_UPLOAD_MAX_BATCHES)
+  {
     if (!readLine(file, lineBuf, sizeof(lineBuf)))
       continue;
 
@@ -181,49 +227,11 @@ void uploadStoredData()
       }
     }
 
-    // Re-serialize potentially-updated doc into a buffer for POST
-    char postBuf[1024];
-    size_t postLen = serializeJson(doc, postBuf, sizeof(postBuf));
-    if (postLen == 0) continue;
-
-    HTTPClient http;
-    http.setTimeout(SD_UPLOAD_HTTP_TIMEOUT_MS);
-
-    // IMPORTANT: reuse the global TLS client (less heap churn/fragmentation)
-    if (!http.begin(gHttpsClient, url))
-    {
-      if (tempFile)
-      {
-        tempFile.println(postBuf);
-        hasPendingData = true;
-      }
-      failed++;
-      processedThisCycle++;
-      continue;
-    }
-
-    http.addHeader("Content-Type", "application/json");
-    http.addHeader("x-api-key", DEVICE_API_KEY);
-    int httpCode = http.POST((uint8_t *)postBuf, postLen);
-    http.end();
-
-    if (httpCode == 200 || httpCode == 201)
-    {
-      uploaded++;
-    }
-    else
-    {
-      if (tempFile)
-      {
-        tempFile.println(lineBuf);
-        hasPendingData = true;
-      }
-      failed++;
-    }
-
-    processedThisCycle++;
-    yield();
+    items.add(doc);
+    if (items.size() >= SD_UPLOAD_BATCH_SIZE)
+      flush();
   }
+  flush();
 
   while (file.available())
   {
@@ -320,7 +328,9 @@ void sdUploadTask(void *pvParameters)
 
   for (;;)
   {
-    ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
+    bool kicked = ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(SD_SYNC_INTERVAL)) > 0;
+    if (!kicked && gSdStoredCountCached == 0)
+      continue;
     uploadStoredData();
     if (sdCountTaskHandle)
       xTaskNotifyGive(sdCountTaskHandle);

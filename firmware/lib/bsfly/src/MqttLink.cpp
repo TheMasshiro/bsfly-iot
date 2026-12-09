@@ -2,6 +2,7 @@
 #include "Actuators.h"
 #include "Sensors.h"
 #include "ServerApi.h"
+#include <esp_system.h>
 
 void initMqttQueue()
 {
@@ -54,6 +55,47 @@ bool sendSensorReading(const char *drawerName, float temperature, float humidity
   snprintf(topic, sizeof(topic), "%s/%s/sensors", MQTT_BASE_TOPIC, DEVICE_ID.c_str());
 
   return mqttEnqueuePublish(topic, payload, false);
+}
+
+static const char *resetReasonName()
+{
+  switch (esp_reset_reason())
+  {
+  case ESP_RST_POWERON:
+    return "power on";
+  case ESP_RST_SW:
+    return "software";
+  case ESP_RST_PANIC:
+    return "crash";
+  case ESP_RST_INT_WDT:
+  case ESP_RST_TASK_WDT:
+  case ESP_RST_WDT:
+    return "watchdog";
+  case ESP_RST_BROWNOUT:
+    return "brownout";
+  default:
+    return "other";
+  }
+}
+
+bool publishHealth()
+{
+  JsonDocument doc;
+  doc["uptime"] = millis() / 1000;
+  doc["heap"] = ESP.getFreeHeap();
+  doc["minHeap"] = ESP.getMinFreeHeap();
+  doc["rssi"] = WiFi.RSSI();
+  doc["sdBacklog"] = gSdStoredCountCached < 0 ? 0 : (int)gSdStoredCountCached;
+  doc["mqttDrops"] = (uint32_t)gMqttQueueDropCount;
+  doc["resetReason"] = resetReasonName();
+
+  char payload[256];
+  if (serializeJson(doc, payload, sizeof(payload)) == 0)
+    return false;
+
+  char topic[128];
+  snprintf(topic, sizeof(topic), "%s/%s/health", MQTT_BASE_TOPIC, DEVICE_ID.c_str());
+  return mqttEnqueuePublish(topic, payload, true);
 }
 
 bool mqttEnqueuePublish(const char *topic, const char *payload, bool retain)

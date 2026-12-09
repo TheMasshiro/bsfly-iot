@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { Pressable, StyleSheet, View, useWindowDimensions, type PressableStateCallbackType } from "react-native";
 import { useTheme } from "@/theme";
 import { Button, Card, Confirm, Dialog, EmptyState, KeyValue, Page, Skeleton, StatusPill, Text, TextField, TextLink, focusRing, useToast, type WebPressState } from "@/components/ui";
@@ -6,7 +6,9 @@ import { useAuth } from "@/auth";
 import { useDevice } from "@/context/DeviceContext";
 import { useKeyboardFocusMode } from "@/platform/focusVisible";
 import { copyText } from "@/platform/clipboard";
+import { actuatorService } from "@/services/socket/socket";
 import { api, withToken } from "@/utils/api";
+import { formatUptime } from "@/utils/time";
 import { formatMacAddress, validateDeviceName, validateJoinCode, validateMacAddress } from "@/utils/validation";
 import type { Device, DeviceMember } from "@/types/device";
 
@@ -255,6 +257,7 @@ export default function Devices() {
   const selected = devices.find((d) => d._id === selectedId) ?? devices[0] ?? null;
   const owner = selected?.ownerId === userId;
   const online = selected?.status === "online";
+  const health = useSyncExternalStore(actuatorService.subscribeHealth, () => (selected ? actuatorService.healthOf(selected._id) : null));
   const rows: Device[][] = wide ? devices.reduce<Device[][]>((acc, d, i) => (i % 2 ? acc[acc.length - 1].push(d) : acc.push([d]), acc), []) : devices.map((d) => [d]);
 
   return (
@@ -327,6 +330,15 @@ export default function Devices() {
                     ["Status", <StatusPill key="s" status={online ? "ok" : "idle"}>{online ? "Online" : "Offline"}</StatusPill>],
                     ["Your role", owner ? "Owner" : "Member"],
                     ["MAC address", selected.macAddress],
+                    ...(health
+                      ? ([
+                          ["Uptime", formatUptime(health.uptime)],
+                          ["Wi-Fi signal", `${health.rssi} dBm`],
+                          ["Free memory", `${Math.round(health.heap / 1024)} KB`],
+                          ["Offline backlog", `${health.sdBacklog} readings`],
+                          ["Last restart", health.resetReason],
+                        ] as [string, string][])
+                      : []),
                   ]}
                 />
                 {owner && (

@@ -15,6 +15,7 @@ The app never publishes to MQTT. Every command goes through the API, which check
 | Topic | From | Payload |
 |---|---|---|
 | `devices/<MAC>/sensors` | ESP32 | `{drawerName, temperature, humidity, leftSubstrate, centerSubstrate, rightSubstrate, ammonia}` |
+| `devices/<MAC>/health` | ESP32 | `{uptime, heap, minHeap, rssi, sdBacklog, mqttDrops, resetReason}` (retained, every 60 s) |
 | `devices/<MAC>/actuators/<name>/state` | ESP32 | `{state}`: `true`/`false`, or `{time, startTime}` for the light timer |
 | `devices/<MAC>/actuators/<name>/control` | API | `{state}` |
 | `devices/<MAC>/actuators/mode/control` | API | `{state: "auto" \| "manual"}` (retained) |
@@ -24,7 +25,7 @@ The app never publishes to MQTT. Every command goes through the API, which check
 | Caller | Auth | Endpoints |
 |---|---|---|
 | App user | Clerk Bearer token | everything under `/api` except device-only routes |
-| ESP32 | `x-api-key` | `POST /api/devices/<MAC>/heartbeat`, `GET /api/devices/by-mac/<MAC>`, `POST /api/sensors`, `GET /api/actuators/<MAC>:<name>` |
+| ESP32 | `x-api-key` | `POST /api/devices/<MAC>/heartbeat`, `GET /api/devices/by-mac/<MAC>`, `POST /api/sensors`, `POST /api/sensors/batch`, `GET /api/actuators/<MAC>:<name>` |
 | Clerk | Svix signature | `POST /api/webhooks/clerk` |
 | Anyone | none | `GET /api/time`, `GET /health` |
 

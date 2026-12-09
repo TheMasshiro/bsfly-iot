@@ -26,7 +26,7 @@ export function readingFromPayload(payload) {
     if (value === undefined || (metric !== "temperature" && value < 0)) continue;
     row[metric] = ROUNDED.has(metric) ? Math.round(value) : Math.round(value * 100) / 100;
   }
-  const ts = new Date(payload.timestamp ?? payload.deviceTimestampMs ?? Date.now());
+  const ts = new Date(payload.timestamp ?? Date.now());
   row.recordedAt = Number.isNaN(ts.getTime()) ? new Date() : ts;
   return row;
 }
